@@ -83,6 +83,12 @@
           </div>
         </div>
 
+        <!-- Learner Guide Button -->
+        <button id="btn-open-guide" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-300 transition flex items-center gap-1.5">
+          <span>📖</span>
+          <span>Learner Guide</span>
+        </button>
+
         <!-- Level Selector Button -->
         <button id="btn-open-levels" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
           <span>🗺️</span>
@@ -435,6 +441,50 @@
       </div>
       <div id="levels-grid-container" class="p-5 overflow-y-auto space-y-6">
         <!-- Populated dynamically by Tier -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAILWIND CSS LEARNER GUIDE MODAL                                        -->
+  <!-- ======================================================================= -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-5xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-extrabold text-white">📖 Tailwind CSS Learner Guide</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Quick Reference
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Learn core Tailwind utility classes with concise explanations—click any class to copy or insert into your active editor.</p>
+        </div>
+        <button id="btn-close-guide" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <!-- Search & Category Filter Bar -->
+      <div class="px-5 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <input
+          id="guide-search-input"
+          type="text"
+          placeholder="Search utility class or concept (e.g. justify-center, padding, border, rotate)..."
+          class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2 text-xs text-white"
+        />
+        <div id="guide-cat-tabs" class="flex flex-wrap gap-1.5">
+          <button type="button" data-gcat="all" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950">All Topics</button>
+          <button type="button" data-gcat="flexbox" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Flexbox</button>
+          <button type="button" data-gcat="grid" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">CSS Grid</button>
+          <button type="button" data-gcat="spacing" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Spacing & Size</button>
+          <button type="button" data-gcat="colors" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Colors & Type</button>
+          <button type="button" data-gcat="borders" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Borders & FX</button>
+        </div>
+      </div>
+
+      <!-- Guide Cards Grid -->
+      <div id="guide-cards-container" class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Populated dynamically -->
       </div>
     </div>
   </div>
@@ -1449,6 +1499,101 @@
       };
 
       // -----------------------------------------------------------------------
+      // 4B. LEARNER GUIDE REFERENCE DATA
+      // -----------------------------------------------------------------------
+      const LEARNER_GUIDE_ITEMS = [
+        // Flexbox
+        { cat: 'flexbox', cls: 'flex', summary: 'Turns an element into a Flexbox container so children align in a row by default.', example: 'flex gap-4' },
+        { cat: 'flexbox', cls: 'flex-col / flex-row-reverse', summary: 'Stacks flex children vertically (column) or reverses their horizontal order.', example: 'flex flex-col items-center' },
+        { cat: 'flexbox', cls: 'justify-center / justify-end', summary: 'Aligns flex items along the main axis: center or pushed to the far right.', example: 'flex justify-center' },
+        { cat: 'flexbox', cls: 'justify-between / justify-evenly', summary: 'Distributes items across outer edges (between) or with equal space everywhere (evenly).', example: 'flex justify-between' },
+        { cat: 'flexbox', cls: 'items-center / items-end', summary: 'Aligns flex children along the cross (vertical) axis: middle or bottom.', example: 'flex items-center justify-center' },
+        { cat: 'flexbox', cls: 'self-end / order-first', summary: 'Overrides alignment for one child (self-end) or moves it to the start visually (order-first).', example: 'self-end' },
+
+        // CSS Grid
+        { cat: 'grid', cls: 'grid', summary: 'Activates CSS Grid layout for two-dimensional rows and columns.', example: 'grid grid-cols-3 gap-4' },
+        { cat: 'grid', cls: 'grid-cols-2 / grid-cols-3 / grid-cols-4', summary: 'Divides the grid into 2, 3, or 4 equal-width columns.', example: 'grid grid-cols-3 gap-3' },
+        { cat: 'grid', cls: 'col-span-2 / col-span-4', summary: 'Makes a grid item stretch horizontally across multiple columns.', example: 'col-span-2' },
+        { cat: 'grid', cls: 'row-span-2', summary: 'Stretches a grid item vertically across 2 rows (great for sidebars).', example: 'row-span-2' },
+        { cat: 'grid', cls: 'place-items-center', summary: 'Centers grid items both horizontally and vertically in a single utility.', example: 'grid place-items-center' },
+        { cat: 'grid', cls: 'grid-flow-col', summary: 'Fills grid items column-by-column instead of row-by-row.', example: 'grid grid-rows-2 grid-flow-col' },
+
+        // Spacing & Sizing
+        { cat: 'spacing', cls: 'p-4 / p-6 / p-8', summary: 'Adds inner padding on all 4 sides (1 unit = 0.25rem / 4px; p-4 = 16px).', example: 'p-6 rounded-2xl' },
+        { cat: 'spacing', cls: 'px-6 / py-3', summary: 'Applies horizontal left/right padding (px-*) and vertical top/bottom padding (py-*).', example: 'px-8 py-3' },
+        { cat: 'spacing', cls: 'm-6 / mt-10 / ml-12', summary: 'Adds outer margin spacing around an element (all sides, top, or left).', example: 'mt-10 ml-12' },
+        { cat: 'spacing', cls: 'mx-auto / ml-auto', summary: 'Centers a fixed-width block horizontally (mx-auto) or pushes an item right in flex (ml-auto).', example: 'w-1/2 mx-auto' },
+        { cat: 'spacing', cls: 'gap-3 / gap-4', summary: 'Sets uniform spacing between Flexbox or CSS Grid children without outer margins.', example: 'flex gap-4' },
+        { cat: 'spacing', cls: 'w-full / w-1/2 / w-24 h-24', summary: 'Sets width to 100%, 50%, or fixed dimensions (w-24 = 96px).', example: 'w-24 h-24' },
+
+        // Colors & Typography
+        { cat: 'colors', cls: 'bg-emerald-500 / bg-red-600 / bg-slate-900', summary: 'Sets the background color using Tailwind’s color palette and shade scale (50–950).', example: 'bg-red-600 text-white' },
+        { cat: 'colors', cls: 'bg-gradient-to-r', summary: 'Applies a smooth left-to-right linear color gradient background.', example: 'bg-gradient-to-r' },
+        { cat: 'colors', cls: 'text-red-500 / text-white / text-cyan-400', summary: 'Sets foreground text color for high contrast and semantic emphasis.', example: 'text-red-500 font-bold' },
+        { cat: 'colors', cls: 'font-bold / font-extrabold', summary: 'Increases font weight to bold (700) or extra-bold (800) for headings and CTAs.', example: 'font-bold text-xl' },
+        { cat: 'colors', cls: 'text-center / text-left / text-right', summary: 'Aligns inline text horizontally inside its container.', example: 'text-center' },
+        { cat: 'colors', cls: 'uppercase / tracking-widest', summary: 'Transforms text to ALL CAPS and widens letter spacing for eyebrows and badges.', example: 'uppercase tracking-widest' },
+
+        // Borders, Positioning & Transforms
+        { cat: 'borders', cls: 'border / border-2 / border-4 / border-l-4', summary: 'Adds a 1px, 2px, 4px border, or a 4px left accent border (border-l-4).', example: 'border-2 border-emerald-400' },
+        { cat: 'borders', cls: 'border-dashed / border-emerald-400', summary: 'Switches border stroke to dashed and applies a border color.', example: 'border-2 border-dashed border-cyan-400' },
+        { cat: 'borders', cls: 'rounded-xl / rounded-2xl / rounded-full', summary: 'Rounds element corners (rounded-full creates circles and pill buttons).', example: 'rounded-full' },
+        { cat: 'borders', cls: 'relative / absolute / -top-3 -right-3', summary: 'Positions badges or overlays relative to a parent container (inset-0 fills all edges).', example: 'absolute -top-3 -right-3' },
+        { cat: 'borders', cls: 'z-30 / overflow-hidden', summary: 'Controls stacking order above overlays (z-30) and clips overflowing corners (overflow-hidden).', example: 'relative z-30' },
+        { cat: 'borders', cls: 'rotate-45 / scale-125 / -translate-y-4', summary: 'Applies 2D CSS transforms: rotation, scaling, or directional translation.', example: 'rotate-45 scale-125' }
+      ];
+
+      let activeGuideCat = 'all';
+
+      function renderLearnerGuide() {
+        const container = document.getElementById('guide-cards-container');
+        const query = (document.getElementById('guide-search-input').value || '').trim().toLowerCase();
+
+        const filtered = LEARNER_GUIDE_ITEMS.filter(item => {
+          const catMatch = activeGuideCat === 'all' || item.cat === activeGuideCat;
+          const textMatch = !query ||
+            item.cls.toLowerCase().includes(query) ||
+            item.summary.toLowerCase().includes(query) ||
+            item.example.toLowerCase().includes(query);
+          return catMatch && textMatch;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">No matching Tailwind utilities found. Try searching "flex", "padding", "border", or "text".</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+          <div class="bg-slate-950 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <code class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">${item.cls}</code>
+                <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500">${item.cat}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2 leading-relaxed">${item.summary}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <span class="text-[11px] font-mono text-cyan-300 truncate">e.g. "${item.example}"</span>
+              <button type="button" data-insert-example="${item.example}" class="guide-insert-btn px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-[11px] font-bold text-cyan-200 whitespace-nowrap transition">
+                + Try Example
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.guide-insert-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sample = btn.getAttribute('data-insert-example');
+            document.getElementById('guide-modal').classList.add('hidden');
+            closeFinalBattle();
+            tailwindInput.value = sample;
+            evaluateCurrentLevel();
+            showToast('Inserted Example Classes', `Applied "${sample}" to the live stage.`, '📖');
+          });
+        });
+      }
+
+      // -----------------------------------------------------------------------
       // 5. FINAL BATTLE: 4 REAL-WORLD PRODUCTION UI BOSSES (NO SOLUTION CODE)
       // -----------------------------------------------------------------------
       const FINAL_BOSSES = [
@@ -2397,6 +2542,27 @@
       });
 
       // Navigation & Modal buttons
+      document.getElementById('btn-open-guide').addEventListener('click', () => {
+        renderLearnerGuide();
+        document.getElementById('guide-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-guide').addEventListener('click', () => {
+        document.getElementById('guide-modal').classList.add('hidden');
+      });
+      document.getElementById('guide-search-input').addEventListener('input', renderLearnerGuide);
+      document.querySelectorAll('.guide-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGuideCat = btn.getAttribute('data-gcat');
+          document.querySelectorAll('.guide-cat-btn').forEach(b => {
+            const isAct = b === btn;
+            b.className = `guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${
+              isAct ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+            }`;
+          });
+          renderLearnerGuide();
+        });
+      });
+
       document.getElementById('btn-open-levels').addEventListener('click', openLevelsModal);
       document.getElementById('btn-close-levels').addEventListener('click', () => {
         document.getElementById('levels-modal').classList.add('hidden');
