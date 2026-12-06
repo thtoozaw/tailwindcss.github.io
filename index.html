@@ -371,10 +371,10 @@
             <span id="fb-status-pill" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">
               ⚔️ Boss Active
             </span>
-            <span id="fb-score-meter" class="text-xs font-mono font-bold text-slate-400">0% Complete</span>
-          </div>
-
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-fb-guide" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-300 transition">
+              📖 Final Boss Guide
+            </button>
             <button id="btn-fb-wireframe" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition">
               📐 Wireframe Blueprint: OFF
             </button>
@@ -479,6 +479,7 @@
           <button type="button" data-gcat="spacing" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Spacing & Size</button>
           <button type="button" data-gcat="colors" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Colors & Type</button>
           <button type="button" data-gcat="borders" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Borders & FX</button>
+          <button type="button" data-gcat="finalboss" class="guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30">⚔️ Final Boss Guide</button>
         </div>
       </div>
 
@@ -1540,7 +1541,37 @@
         { cat: 'borders', cls: 'rounded-xl / rounded-2xl / rounded-full', summary: 'Rounds element corners (rounded-full creates circles and pill buttons).', example: 'rounded-full' },
         { cat: 'borders', cls: 'relative / absolute / -top-3 -right-3', summary: 'Positions badges or overlays relative to a parent container (inset-0 fills all edges).', example: 'absolute -top-3 -right-3' },
         { cat: 'borders', cls: 'z-30 / overflow-hidden', summary: 'Controls stacking order above overlays (z-30) and clips overflowing corners (overflow-hidden).', example: 'relative z-30' },
-        { cat: 'borders', cls: 'rotate-45 / scale-125 / -translate-y-4', summary: 'Applies 2D CSS transforms: rotation, scaling, or directional translation.', example: 'rotate-45 scale-125' }
+        { cat: 'borders', cls: 'rotate-45 / scale-125 / -translate-y-4', summary: 'Applies 2D CSS transforms: rotation, scaling, or directional translation.', example: 'rotate-45 scale-125' },
+
+        // Final Boss Detailed Architecture Guides (No Copy-Paste Solutions)
+        {
+          cat: 'finalboss',
+          bossIdx: 0,
+          cls: 'Boss 1 Guide: SaaS Navigation Bar',
+          summary: '1) Outer <header>: Needs horizontal flex distribution (pushing brand left, links center, CTA right), vertical centering, inner padding, and a dark surface background. 2) Brand <a>: Align icon + wordmark horizontally with a small gap and bold white text. 3) <nav> Links: Arrange links in a horizontal flex row with consistent spacing. 4) CTA <button>: Apply a high-contrast background fill, bold text, horizontal/vertical padding, and rounded corners.',
+          concept: 'Core Concepts: Flex Main/Cross Axis • Horizontal Spacing • Button Surface Contrast'
+        },
+        {
+          cat: 'finalboss',
+          bossIdx: 1,
+          cls: 'Boss 2 Guide: Auth Login Form Card',
+          summary: '1) Outer Stage <div>: Use full-height Flexbox or Grid centering so the card floats in the middle of the viewport. 2) <form> Card: Combine a constrained width, elevated dark background, subtle border, generous padding, rounded corners, and vertical stack spacing. 3) <h2> Heading: Use bold/extrabold weight with bright text color. 4) <input> Fields: Span 100% width with dark fill, border, and comfortable padding. 5) Submit <button>: Span 100% width with vibrant background, bold label, padding, and rounded corners.',
+          concept: 'Core Concepts: Viewport Centering • Elevated Card Surface • Full-Width Form Controls'
+        },
+        {
+          cat: 'finalboss',
+          bossIdx: 2,
+          cls: 'Boss 3 Guide: Pro Pricing Tier Card',
+          summary: '1) Card Container <div>: Give the pricing tier a defined width, dark surface background, highlighted border, inner padding, and large corner radius. 2) Popular <span> Badge: Style with a subtle accent background, matching text color, compact horizontal/vertical padding, and full pill rounding. 3) Price <div>: Emphasize the dollar figure with large display font sizing and bold/extrabold weight. 4) Upgrade <button>: Make the CTA full-width with strong background contrast, bold text, padding, and rounded corners.',
+          concept: 'Core Concepts: Visual Hierarchy • Pill Badges • Conversion CTA Emphasis'
+        },
+        {
+          cat: 'finalboss',
+          bossIdx: 3,
+          cls: 'Boss 4 Guide: Analytics KPI Card',
+          summary: '1) KPI Card <div>: Build a structured dark container with border, padding, and rounded corners. 2) Header Row <div>: Use Flexbox to place the metric label on the left and growth badge on the right, aligned vertically. 3) Growth <span> Pill: Apply full pill rounding, emerald-tinted background & text, and compact padding. 4) Revenue Metric <div>: Use large display text size and extra-bold weight. 5) Sub-Stats <div>: Arrange the two bottom telemetry boxes in a 2-column CSS Grid with gap spacing.',
+          concept: 'Core Concepts: Dashboard Telemetry Layout • Space-Between Headers • 2-Column Sub-Grids'
+        }
       ];
 
       let activeGuideCat = 'all';
@@ -1554,32 +1585,55 @@
           const textMatch = !query ||
             item.cls.toLowerCase().includes(query) ||
             item.summary.toLowerCase().includes(query) ||
-            item.example.toLowerCase().includes(query);
+            (item.example && item.example.toLowerCase().includes(query)) ||
+            (item.concept && item.concept.toLowerCase().includes(query));
           return catMatch && textMatch;
         });
 
         if (filtered.length === 0) {
-          container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">No matching Tailwind utilities found. Try searching "flex", "padding", "border", or "text".</div>`;
+          container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">No matching Tailwind utilities found. Try searching "flex", "padding", "border", or "boss".</div>`;
           return;
         }
 
-        container.innerHTML = filtered.map(item => `
-          <div class="bg-slate-950 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <code class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">${item.cls}</code>
-                <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500">${item.cat}</span>
+        container.innerHTML = filtered.map(item => {
+          if (item.cat === 'finalboss') {
+            return `
+              <div class="bg-gradient-to-br from-slate-950 to-rose-950/20 border border-rose-500/40 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-md">⚔️ ${item.cls}</span>
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-rose-300">Architecture Guide</span>
+                  </div>
+                  <p class="text-xs text-slate-200 mt-2.5 leading-relaxed">${item.summary}</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-800">
+                  <span class="text-[11px] font-mono text-cyan-300 truncate">${item.concept}</span>
+                  <button type="button" data-launch-boss="${item.bossIdx}" class="guide-boss-btn px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-[11px] font-bold text-white whitespace-nowrap transition">
+                    Launch Boss →
+                  </button>
+                </div>
               </div>
-              <p class="text-xs text-slate-300 mt-2 leading-relaxed">${item.summary}</p>
+            `;
+          }
+
+          return `
+            <div class="bg-slate-950 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <code class="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">${item.cls}</code>
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500">${item.cat}</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-2 leading-relaxed">${item.summary}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <span class="text-[11px] font-mono text-cyan-300 truncate">e.g. "${item.example}"</span>
+                <button type="button" data-insert-example="${item.example}" class="guide-insert-btn px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-[11px] font-bold text-cyan-200 whitespace-nowrap transition">
+                  + Try Example
+                </button>
+              </div>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-              <span class="text-[11px] font-mono text-cyan-300 truncate">e.g. "${item.example}"</span>
-              <button type="button" data-insert-example="${item.example}" class="guide-insert-btn px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-[11px] font-bold text-cyan-200 whitespace-nowrap transition">
-                + Try Example
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         container.querySelectorAll('.guide-insert-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1589,6 +1643,14 @@
             tailwindInput.value = sample;
             evaluateCurrentLevel();
             showToast('Inserted Example Classes', `Applied "${sample}" to the live stage.`, '📖');
+          });
+        });
+
+        container.querySelectorAll('.guide-boss-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bIdx = Number(btn.getAttribute('data-launch-boss'));
+            document.getElementById('guide-modal').classList.add('hidden');
+            openFinalBattle(bIdx);
           });
         });
       }
@@ -2542,24 +2604,34 @@
       });
 
       // Navigation & Modal buttons
-      document.getElementById('btn-open-guide').addEventListener('click', () => {
+      function openGuideModal(category = 'all') {
+        activeGuideCat = category;
+        document.querySelectorAll('.guide-cat-btn').forEach(b => {
+          const gcat = b.getAttribute('data-gcat');
+          const isAct = gcat === category;
+          if (gcat === 'finalboss') {
+            b.className = `guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${
+              isAct ? 'bg-rose-600 text-white' : 'bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30'
+            }`;
+          } else {
+            b.className = `guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${
+              isAct ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+            }`;
+          }
+        });
         renderLearnerGuide();
         document.getElementById('guide-modal').classList.remove('hidden');
-      });
+      }
+
+      document.getElementById('btn-open-guide').addEventListener('click', () => openGuideModal('all'));
+      document.getElementById('btn-fb-guide').addEventListener('click', () => openGuideModal('finalboss'));
       document.getElementById('btn-close-guide').addEventListener('click', () => {
         document.getElementById('guide-modal').classList.add('hidden');
       });
       document.getElementById('guide-search-input').addEventListener('input', renderLearnerGuide);
       document.querySelectorAll('.guide-cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeGuideCat = btn.getAttribute('data-gcat');
-          document.querySelectorAll('.guide-cat-btn').forEach(b => {
-            const isAct = b === btn;
-            b.className = `guide-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${
-              isAct ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-            }`;
-          });
-          renderLearnerGuide();
+          openGuideModal(btn.getAttribute('data-gcat'));
         });
       });
 
