@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tailwind Froggy Battle | 50 Interactive Challenges</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+              signature: ['Great Vibes', 'cursive']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; }
+    code, pre, input.code-input { font-family: 'JetBrains Mono', monospace; }
+
+    .pond-bg {
+      background-color: #0b192c;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .battle-bg {
+      background-color: #101420;
+      background-image: radial-gradient(#263047 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    #user-stage [data-target],
+    #user-stage [data-item] {
+      transition: all 0.2s ease;
+    }
+
+    .lilypad-ring {
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.5), inset 0 0 14px rgba(52, 211, 153, 0.25);
+    }
+
+    .xray-active [data-target] {
+      outline: 2px dashed #38bdf8 !important;
+      outline-offset: 2px;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 border border-cyan-500/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-semibold pointer-events-none">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">Ready!</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Title & Lecturer -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg">
+          🐸
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-sm sm:text-lg tracking-tight text-white">
+              TAILWIND FROGGY BATTLE
+            </h1>
+            <span class="hidden md:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              50 Scenarios
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Course by Lecturer <span class="text-cyan-300 font-semibold">Tin Htoo Zaw</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Level Navigator -->
+      <div class="flex items-center gap-1.5 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
+        <button id="btn-prev" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs font-bold text-slate-200">
+          ◀ Prev
+        </button>
+
+        <button id="btn-open-levels" type="button" class="flex-1 sm:flex-initial flex items-center justify-between gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-cyan-400 text-xs sm:text-sm font-bold transition">
+          <span class="flex items-center gap-2">
+            <span id="nav-level-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-xs">LVL 1/50</span>
+            <span id="nav-level-title" class="truncate max-w-[150px] sm:max-w-[220px]">Center the Frog</span>
+          </span>
+          <span class="text-slate-400 text-xs">▼</span>
+        </button>
+
+        <button id="btn-next" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 text-xs font-bold text-slate-200">
+          Next ▶
+        </button>
+      </div>
+
+      <!-- Stats & Certificate CTA -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold">
+          <span class="text-amber-400">⚡ <span id="xp-display">0</span> XP</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-emerald-400"><span id="completed-count">0</span>/50</span>
+        </div>
+
+        <button id="btn-open-cert" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+          <span>🏆</span>
+          <span>Certificate (<span id="cert-btn-count">0</span>/50)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-800">
+      <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 transition-all duration-300" style="width: 2%"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+    <!-- LEFT COLUMN: Mission Briefing, Conditions & Code Editor -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- Mission Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="tier-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            Tier 1 • Flexbox
+          </span>
+          <span id="status-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+            In Progress
+          </span>
+        </div>
+
+        <h2 id="scenario-title" class="text-lg sm:text-xl font-extrabold text-white">
+          1. Center the Frog on the Lilypad
+        </h2>
+
+        <p id="scenario-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Guide the frog onto the glowing lilypad in the center of the pond.
+        </p>
+
+        <!-- Live Multi-Condition Checklist -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-2 flex items-center justify-between">
+            <span>✅ Live Mission Conditions</span>
+            <span id="conditions-counter" class="font-mono text-slate-400">0/1 Met</span>
+          </div>
+          <ul id="conditions-list" class="space-y-1.5 text-xs">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+
+        <!-- Helper Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btn-toggle-hint" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition">
+            💡 <span id="hint-btn-label">Show Hint</span>
+          </button>
+          <button id="btn-auto-solve" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-semibold text-indigo-300 transition">
+            ⚡ Auto-Solve Step
+          </button>
+          <button id="btn-reset-level" type="button" class="ml-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-400 hover:text-white transition">
+            ↺ Reset
+          </button>
+        </div>
+
+        <!-- Hint Box -->
+        <div id="hint-box" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-200">
+          <strong class="text-amber-300">Hint:</strong> <span id="hint-text"></span>
+        </div>
+      </div>
+
+      <!-- Live Code Editor + Quick-Pick Property Chips -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex-1 flex flex-col">
+        <div class="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="ml-1.5 font-mono text-xs text-slate-400">Live Tailwind Editor</span>
+          </div>
+          <span class="text-[11px] font-mono text-emerald-400 font-semibold">● Instant Render</span>
+        </div>
+
+        <!-- Quick-Pick Property Inspector Tabs -->
+        <div class="bg-slate-900/90 border-b border-slate-800 p-2.5 space-y-2">
+          <div id="chip-tabs" class="flex flex-wrap gap-1 text-[11px] font-bold">
+            <button type="button" data-tab="align" class="chip-tab px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Type & Align</button>
+            <button type="button" data-tab="textcolor" class="chip-tab px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Text Color</button>
+            <button type="button" data-tab="bgcolor" class="chip-tab px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Bg Color</button>
+            <button type="button" data-tab="spacing" class="chip-tab px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Pad & Margin</button>
+            <button type="button" data-tab="border" class="chip-tab px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">Border & Shape</button>
+          </div>
+          <div id="chip-buttons-row" class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Code Input Area -->
+        <div class="p-4 bg-[#0b0f17] text-slate-300 text-xs sm:text-sm flex-1 flex flex-col justify-between">
+          <div id="code-editor-container" class="overflow-x-auto"></div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <span id="validation-feedback" class="text-xs text-slate-400 font-medium">
+              Enter Tailwind classes or click chips above...
+            </span>
+            <button id="btn-next-level-cta" type="button" class="hidden px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition transform hover:scale-105">
+              Next Level →
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Interactive Stage & Target Comparison -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Stage Toolbar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+        <div class="flex items-center gap-2">
+          <span id="stage-mode-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+            🐸 Interactive Pond
+          </span>
+          <button id="btn-xray" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition">
+            📐 Box X-Ray: OFF
+          </button>
+        </div>
+
+        <!-- Stage View Toggle -->
+        <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+          <button id="view-live-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-800 text-white">
+            Live Stage
+          </button>
+          <button id="view-compare-btn" type="button" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white">
+            Side-by-Side Target
+          </button>
+        </div>
+      </div>
+
+      <!-- Box X-Ray Live Readout Bar -->
+      <div id="xray-readout-bar" class="hidden bg-sky-950/50 border border-sky-500/30 rounded-xl px-4 py-2.5 text-xs font-mono text-sky-200 flex flex-wrap items-center gap-4">
+        <span><strong>Padding:</strong> <span id="xray-padding">0px</span></span>
+        <span><strong>Margin:</strong> <span id="xray-margin">0px</span></span>
+        <span><strong>Border:</strong> <span id="xray-border">0px</span></span>
+        <span><strong>Bg:</strong> <span id="xray-bg">transparent</span></span>
+        <span><strong>Color:</strong> <span id="xray-color">inherit</span></span>
+      </div>
+
+      <!-- Arena Grid -->
+      <div id="arena-wrapper" class="flex-1 min-h-[380px] grid grid-cols-1 gap-4">
+
+        <!-- Your Output Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col shadow-xl">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">● Your Output</span>
+            <span id="match-meter" class="text-xs font-mono font-bold text-slate-400">Waiting...</span>
+          </div>
+
+          <div id="stage-viewport" class="relative flex-1 w-full min-h-[320px] rounded-xl border-2 border-slate-700/80 pond-bg overflow-hidden">
+            <div id="target-guides-layer" class="absolute inset-0 pointer-events-none z-0"></div>
+            <div id="user-stage" class="relative z-10 w-full h-full"></div>
+          </div>
+        </div>
+
+        <!-- Target Reference Card -->
+        <div id="target-reference-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col shadow-xl">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">● Target Reference</span>
+            <span class="text-[11px] text-slate-400">Match style & layout</span>
+          </div>
+
+          <div id="target-viewport" class="relative flex-1 w-full min-h-[320px] rounded-xl border-2 border-amber-500/30 pond-bg overflow-hidden pointer-events-none">
+            <div id="target-render-stage" class="w-full h-full"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- 50-LEVEL SELECTOR MODAL -->
+  <div id="level-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">All 50 Scenario Challenges</h3>
+          <p class="text-xs text-slate-400">Complete all 5 tiers to earn your signed certificate from Lecturer Tin Htoo Zaw.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-demo-unlock" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition">
+            ⚡ Demo: Unlock All 50
+          </button>
+          <button id="btn-close-levels" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+      <div id="level-modal-body" class="p-4 sm:p-5 overflow-y-auto space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- COMPLETION CERTIFICATE MODAL -->
+  <div id="cert-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full my-auto shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎓</span>
+          <div>
+            <h3 class="font-extrabold text-white text-sm sm:text-base">Official Course Completion Certificate</h3>
+            <p class="text-[11px] text-slate-400">Signed by Lecturer Tin Htoo Zaw • Tailwind CSS Mastery</p>
+          </div>
+        </div>
+        <button id="btn-close-cert" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[84vh]">
+        <div id="cert-status-banner" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="cert-status-text" class="text-amber-200">
+            Progress: <strong id="cert-progress-inline">0/50</strong> scenarios completed.
+          </span>
+          <button id="cert-quick-unlock-btn" type="button" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition">
+            Unlock Full 50/50 Status
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label for="student-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+              Recipient Full Name
+            </label>
+            <input id="student-name-input" type="text" maxlength="40" placeholder="Enter your full name..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white font-bold text-sm" />
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-download-png" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+              ⬇ Download PNG
+            </button>
+            <button id="btn-print-cert" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition">
+              🖨 Print / PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-950 p-2 sm:p-3 rounded-2xl border border-slate-800 flex items-center justify-center">
+          <canvas id="certificate-canvas" width="1400" height="990" class="w-full h-auto rounded-xl shadow-2xl border border-amber-500/30"></canvas>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-400">Share your credential:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-share-linkedin" type="button" class="px-3.5 py-2 rounded-xl bg-[#0a66c2] hover:bg-[#004182] text-white font-bold text-xs transition">
+              in Share on LinkedIn
+            </button>
+            <button id="btn-share-x" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs transition">
+              𝕏 Post on X
+            </button>
+            <button id="btn-copy-cred" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-bold text-xs transition">
+              📋 Copy Credential Link
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DETERMINISTIC TAILWIND-TO-INLINE-CSS FALLBACK ENGINE
+      // Guarantees instant, 100% accurate visual & box-model rendering even if
+      // external CDN stylesheets are delayed or offline.
+      // =========================================================================
+      const COLORS = {
+        'red-500': '#ef4444', 'red-600': '#dc2626', 'red-950': '#450a0a',
+        'rose-500': '#f43f5e', 'rose-600': '#e11d48',
+        'emerald-300': '#6ee7b7', 'emerald-400': '#34d399', 'emerald-500': '#10b981', 'emerald-600': '#059669', 'emerald-950': '#022c22',
+        'sky-300': '#7dd3fc', 'sky-400': '#38bdf8', 'sky-500': '#0ea5e9', 'sky-600': '#0284c7',
+        'cyan-300': '#67e8f9', 'cyan-400': '#22d3ee', 'cyan-500': '#06b6d4',
+        'amber-300': '#fcd34d', 'amber-400': '#fbbf24', 'amber-500': '#f59e0b',
+        'indigo-400': '#818cf8', 'indigo-500': '#6366f1', 'indigo-600': '#4f46e5',
+        'slate-700': '#334155', 'slate-800': '#1e293b', 'slate-900': '#0f172a', 'slate-950': '#020617',
+        'white': '#ffffff', 'black': '#000000'
+      };
+
+      const SPACING = {
+        '0': '0px', '1': '0.25rem', '2': '0.5rem', '3': '0.75rem', '4': '1rem',
+        '5': '1.25rem', '6': '1.5rem', '8': '2rem', '10': '2.5rem', '12': '3rem', '16': '4rem'
+      };
+
+      function applyTailwindFallbackStyles(el, classString) {
+        if (!el) return;
+        // Reset previous inline overrides cleanly
+        el.removeAttribute('style');
+        if (!classString) return;
+
+        const tokens = classString.trim().split(/\s+/).filter(Boolean);
+        let transforms = [];
+
+        tokens.forEach((t) => {
+          // Display & Flex / Grid
+          if (t === 'flex') el.style.display = 'flex';
+          else if (t === 'inline-flex') el.style.display = 'inline-flex';
+          else if (t === 'grid') el.style.display = 'grid';
+          else if (t === 'block') el.style.display = 'block';
+          else if (t === 'hidden') el.style.display = 'none';
+
+          // Flex direction & wrap
+          else if (t === 'flex-row') el.style.flexDirection = 'row';
+          else if (t === 'flex-row-reverse') el.style.flexDirection = 'row-reverse';
+          else if (t === 'flex-col') el.style.flexDirection = 'column';
+          else if (t === 'flex-col-reverse') el.style.flexDirection = 'column-reverse';
+          else if (t === 'flex-wrap') el.style.flexWrap = 'wrap';
+
+          // Alignment
+          else if (t === 'justify-start') el.style.justifyContent = 'flex-start';
+          else if (t === 'justify-center') el.style.justifyContent = 'center';
+          else if (t === 'justify-end') el.style.justifyContent = 'flex-end';
+          else if (t === 'justify-between') el.style.justifyContent = 'space-between';
+          else if (t === 'justify-around') el.style.justifyContent = 'space-around';
+          else if (t === 'justify-evenly') el.style.justifyContent = 'space-evenly';
+          else if (t === 'items-start') el.style.alignItems = 'flex-start';
+          else if (t === 'items-center') el.style.alignItems = 'center';
+          else if (t === 'items-end') el.style.alignItems = 'flex-end';
+          else if (t === 'items-stretch') el.style.alignItems = 'stretch';
+          else if (t === 'place-items-center') el.style.placeItems = 'center';
+          else if (t === 'place-self-end') el.style.placeSelf = 'end';
+          else if (t === 'self-start') el.style.alignSelf = 'flex-start';
+          else if (t === 'self-center') el.style.alignSelf = 'center';
+          else if (t === 'self-end') el.style.alignSelf = 'flex-end';
+          else if (t === 'order-first') el.style.order = '-9999';
+          else if (t === 'order-last') el.style.order = '9999';
+
+          // Grid
+          else if (t === 'grid-cols-2') el.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+          else if (t === 'grid-cols-3') el.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+          else if (t === 'grid-cols-4') el.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+          else if (t === 'grid-rows-2') el.style.gridTemplateRows = 'repeat(2, minmax(0, 1fr))';
+          else if (t === 'grid-rows-3') el.style.gridTemplateRows = 'repeat(3, minmax(0, 1fr))';
+          else if (t === 'grid-flow-col') el.style.gridAutoFlow = 'column';
+          else if (t === 'col-span-2') el.style.gridColumn = 'span 2 / span 2';
+          else if (t === 'col-span-3') el.style.gridColumn = 'span 3 / span 3';
+          else if (t === 'col-span-4' || t === 'col-span-full') el.style.gridColumn = '1 / -1';
+          else if (t === 'row-span-2') el.style.gridRow = 'span 2 / span 2';
+          else if (t === 'col-start-2') el.style.gridColumnStart = '2';
+          else if (t === 'col-end-4') el.style.gridColumnEnd = '4';
+
+          // Gap
+          else if (t.startsWith('gap-x-') && SPACING[t.slice(6)]) el.style.columnGap = SPACING[t.slice(6)];
+          else if (t.startsWith('gap-y-') && SPACING[t.slice(6)]) el.style.rowGap = SPACING[t.slice(6)];
+          else if (t.startsWith('gap-') && SPACING[t.slice(4)]) el.style.gap = SPACING[t.slice(4)];
+
+          // Padding
+          else if (t.startsWith('p-') && SPACING[t.slice(2)]) el.style.padding = SPACING[t.slice(2)];
+          else if (t.startsWith('px-') && SPACING[t.slice(3)]) {
+            el.style.paddingLeft = SPACING[t.slice(3)];
+            el.style.paddingRight = SPACING[t.slice(3)];
+          } else if (t.startsWith('py-') && SPACING[t.slice(3)]) {
+            el.style.paddingTop = SPACING[t.slice(3)];
+            el.style.paddingBottom = SPACING[t.slice(3)];
+          } else if (t.startsWith('pt-') && SPACING[t.slice(3)]) el.style.paddingTop = SPACING[t.slice(3)];
+          else if (t.startsWith('pb-') && SPACING[t.slice(3)]) el.style.paddingBottom = SPACING[t.slice(3)];
+          else if (t.startsWith('pl-') && SPACING[t.slice(3)]) el.style.paddingLeft = SPACING[t.slice(3)];
+          else if (t.startsWith('pr-') && SPACING[t.slice(3)]) el.style.paddingRight = SPACING[t.slice(3)];
+
+          // Margin
+          else if (t === 'mx-auto') { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
+          else if (t === 'ml-auto') el.style.marginLeft = 'auto';
+          else if (t === 'mr-auto') el.style.marginRight = 'auto';
+          else if (t.startsWith('m-') && SPACING[t.slice(2)]) el.style.margin = SPACING[t.slice(2)];
+          else if (t.startsWith('mx-') && SPACING[t.slice(3)]) {
+            el.style.marginLeft = SPACING[t.slice(3)];
+            el.style.marginRight = SPACING[t.slice(3)];
+          } else if (t.startsWith('my-') && SPACING[t.slice(3)]) {
+            el.style.marginTop = SPACING[t.slice(3)];
+            el.style.marginBottom = SPACING[t.slice(3)];
+          } else if (t.startsWith('mt-') && SPACING[t.slice(3)]) el.style.marginTop = SPACING[t.slice(3)];
+          else if (t.startsWith('mb-') && SPACING[t.slice(3)]) el.style.marginBottom = SPACING[t.slice(3)];
+          else if (t.startsWith('ml-') && SPACING[t.slice(3)]) el.style.marginLeft = SPACING[t.slice(3)];
+          else if (t.startsWith('mr-') && SPACING[t.slice(3)]) el.style.marginRight = SPACING[t.slice(3)];
+
+          // Space-x & -space-x children spacing
+          else if (t.startsWith('space-x-') && SPACING[t.slice(8)]) {
+            const val = SPACING[t.slice(8)];
+            Array.from(el.children).forEach((child, idx) => {
+              if (idx > 0) child.style.marginLeft = val;
+            });
+          } else if (t.startsWith('-space-x-') && SPACING[t.slice(9)]) {
+            const val = '-' + SPACING[t.slice(9)];
+            Array.from(el.children).forEach((child, idx) => {
+              if (idx > 0) child.style.marginLeft = val;
+            });
+          }
+
+          // Sizing & Aspect
+          else if (t === 'w-1/2') el.style.width = '50%';
+          else if (t === 'w-1/3') el.style.width = '33.333333%';
+          else if (t === 'w-3/4') el.style.width = '75%';
+          else if (t === 'w-full') el.style.width = '100%';
+          else if (t === 'max-w-xs') el.style.maxWidth = '20rem';
+          else if (t === 'max-w-sm') el.style.maxWidth = '24rem';
+          else if (t === 'h-full') el.style.height = '100%';
+          else if (t === 'aspect-square') el.style.aspectRatio = '1 / 1';
+
+          // Typography & Text Alignment
+          else if (t === 'font-bold') el.style.fontWeight = '700';
+          else if (t === 'font-extrabold') el.style.fontWeight = '800';
+          else if (t === 'font-normal') el.style.fontWeight = '400';
+          else if (t === 'text-center') el.style.textAlign = 'center';
+          else if (t === 'text-left') el.style.textAlign = 'left';
+          else if (t === 'text-right') el.style.textAlign = 'right';
+          else if (t === 'uppercase') el.style.textTransform = 'uppercase';
+          else if (t === 'tracking-wider') el.style.letterSpacing = '0.05em';
+          else if (t === 'tracking-widest') el.style.letterSpacing = '0.1em';
+          else if (t === 'text-xs') el.style.fontSize = '0.75rem';
+          else if (t === 'text-sm') el.style.fontSize = '0.875rem';
+          else if (t === 'text-lg') el.style.fontSize = '1.125rem';
+          else if (t === 'text-xl') el.style.fontSize = '1.25rem';
+          else if (t === 'text-2xl') el.style.fontSize = '1.5rem';
+          else if (t === 'text-3xl') el.style.fontSize = '1.875rem';
+          else if (t === 'truncate') {
+            el.style.overflow = 'hidden';
+            el.style.textOverflow = 'ellipsis';
+            el.style.whiteSpace = 'nowrap';
+          }
+
+          // Text Colors
+          else if (t.startsWith('text-') && COLORS[t.slice(5)]) {
+            el.style.color = COLORS[t.slice(5)];
+          }
+
+          // Background Colors & Gradients
+          else if (t.startsWith('bg-') && COLORS[t.slice(3)]) {
+            el.style.backgroundColor = COLORS[t.slice(3)];
+          } else if (t === 'bg-gradient-to-r') {
+            el.style.backgroundImage = 'linear-gradient(to right, var(--tw-from, #06b6d4), var(--tw-to, #2563eb))';
+          } else if (t === 'from-cyan-500') {
+            el.style.setProperty('--tw-from', '#06b6d4');
+          } else if (t === 'to-blue-600') {
+            el.style.setProperty('--tw-to', '#2563eb');
+          } else if (t === 'from-amber-400') {
+            el.style.setProperty('--tw-from', '#fbbf24');
+          } else if (t === 'to-yellow-500') {
+            el.style.setProperty('--tw-to', '#eab308');
+          }
+
+          // Borders & Radius
+          else if (t === 'border') { el.style.borderWidth = '1px'; el.style.borderStyle = 'solid'; }
+          else if (t === 'border-2') { el.style.borderWidth = '2px'; el.style.borderStyle = 'solid'; }
+          else if (t === 'border-4') { el.style.borderWidth = '4px'; el.style.borderStyle = 'solid'; }
+          else if (t === 'border-l-4') { el.style.borderLeftWidth = '4px'; el.style.borderLeftStyle = 'solid'; }
+          else if (t === 'border-dashed') el.style.borderStyle = 'dashed';
+          else if (t.startsWith('border-') && COLORS[t.slice(7)]) {
+            el.style.borderColor = COLORS[t.slice(7)];
+          } else if (t === 'rounded-none') el.style.borderRadius = '0px';
+          else if (t === 'rounded-lg') el.style.borderRadius = '0.5rem';
+          else if (t === 'rounded-xl') el.style.borderRadius = '0.75rem';
+          else if (t === 'rounded-2xl') el.style.borderRadius = '1rem';
+          else if (t === 'rounded-3xl') el.style.borderRadius = '1.5rem';
+          else if (t === 'rounded-full') el.style.borderRadius = '9999px';
+          else if (t === 'rounded-tl-full') el.style.borderTopLeftRadius = '9999px';
+          else if (t === 'rounded-br-full') el.style.borderBottomRightRadius = '9999px';
+
+          // Shadows, Rings, Opacity, Overflow
+          else if (t === 'shadow-xl') el.style.boxShadow = '0 20px 25px -5px rgba(0,0,0,0.4)';
+          else if (t === 'shadow-2xl') el.style.boxShadow = '0 25px 50px -12px rgba(0,0,0,0.65)';
+          else if (t === 'ring-4') el.style.boxShadow = '0 0 0 4px #34d399';
+          else if (t === 'opacity-40') el.style.opacity = '0.4';
+          else if (t === 'overflow-hidden') el.style.overflow = 'hidden';
+          else if (t === 'divide-y') {
+            Array.from(el.children).forEach((child, idx) => {
+              if (idx > 0) {
+                child.style.borderTopWidth = '1px';
+                child.style.borderTopStyle = 'solid';
+                child.style.borderTopColor = 'rgba(56, 189, 248, 0.4)';
+              }
+            });
+          }
+
+          // Positioning & Z-Index
+          else if (t === 'relative') el.style.position = 'relative';
+          else if (t === 'absolute') el.style.position = 'absolute';
+          else if (t === 'top-0') el.style.top = '0px';
+          else if (t === 'right-0') el.style.right = '0px';
+          else if (t === '-top-3') el.style.top = '-0.75rem';
+          else if (t === '-right-3') el.style.right = '-0.75rem';
+          else if (t === 'z-10') el.style.zIndex = '10';
+          else if (t === 'z-20') el.style.zIndex = '20';
+          else if (t === 'z-30') el.style.zIndex = '30';
+
+          // Transforms
+          else if (t === 'rotate-45') transforms.push('rotate(45deg)');
+          else if (t === 'scale-125') transforms.push('scale(1.25)');
+          else if (t === 'translate-x-12') transforms.push('translateX(3rem)');
+          else if (t === '-translate-y-6') transforms.push('translateY(-1.5rem)');
+          else if (t === 'skew-y-6') transforms.push('skewY(6deg)');
+        });
+
+        if (transforms.length > 0) {
+          el.style.transform = transforms.join(' ');
+        }
+      }
+
+      // =========================================================================
+      // 2. SPRITES & 50 SCENARIO DEFINITIONS
+      // =========================================================================
+      const SPRITES = {
+        frog: '<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 border-2 border-emerald-200 shadow-lg flex items-center justify-center text-2xl select-none">🐸</div>',
+        bot: '<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 border-2 border-cyan-200 shadow-lg flex items-center justify-center text-2xl select-none">🤖</div>',
+        fox: '<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 border-2 border-amber-200 shadow-lg flex items-center justify-center text-2xl select-none">🦊</div>',
+        padFrog: '<div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-dashed border-emerald-400 lilypad-ring flex items-center justify-center text-[10px] font-mono text-emerald-300">PAD</div>',
+        padBot: '<div class="w-16 h-16 rounded-2xl bg-cyan-500/20 border-2 border-dashed border-cyan-400 flex items-center justify-center text-[10px] font-mono text-cyan-300">BOT</div>',
+        padFox: '<div class="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-dashed border-amber-400 flex items-center justify-center text-[10px] font-mono text-amber-300">FOX</div>'
+      };
+
+      const LEVELS = [
+        // --- TIER 1: FLEXBOX & ALIGNMENT (1 - 10) ---
+        {
+          id: 1, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Center the Frog on the Lilypad',
+          desc: 'Guide the green frog onto the glowing lilypad in the horizontal center of the pond.',
+          hint: 'Use `flex` and `justify-center`.',
+          solution: 'flex justify-center',
+          defaultInput: '',
+          conditions: [
+            { label: 'Enable Flexbox container (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Center horizontally (`justify-center`)', test: (c) => c.includes('justify-center') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 ',
+          codeAfter: '">\n  <Frog />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex justify-center">' + SPRITES.padFrog + '</div>'
+        },
+        {
+          id: 2, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Right Bank Expedition',
+          desc: 'Align both the Frog and Bot to the right edge of the pond.',
+          hint: 'Use `flex justify-end`.',
+          solution: 'flex justify-end',
+          defaultInput: 'flex',
+          conditions: [
+            { label: 'Enable Flexbox (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Align items to the right (`justify-end`)', test: (c) => c.includes('justify-end') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 gap-3 ',
+          codeAfter: '">\n  <Frog /><Bot />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 gap-3 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'gap-3 ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 gap-3 flex justify-end">' + SPRITES.padFrog + SPRITES.padBot + '</div>'
+        },
+        {
+          id: 3, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Opposite Banks (Space Between)',
+          desc: 'Push the Frog to the far left and the Fox to the far right using `justify-between`.',
+          hint: 'Combine `flex` and `justify-between`.',
+          solution: 'flex justify-between',
+          defaultInput: 'flex',
+          conditions: [
+            { label: 'Enable Flexbox (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Distribute space between (`justify-between`)', test: (c) => c.includes('justify-between') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 ',
+          codeAfter: '">\n  <Frog /><Fox />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.fox + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex justify-between">' + SPRITES.padFrog + SPRITES.padFox + '</div>'
+        },
+        {
+          id: 4, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Bottom Center Lilypads',
+          desc: 'Move both characters to the bottom-center edge of the pond.',
+          hint: 'Use `flex justify-center items-end`.',
+          solution: 'flex justify-center items-end',
+          defaultInput: 'flex justify-center',
+          conditions: [
+            { label: 'Enable Flexbox (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Center horizontally (`justify-center`)', test: (c) => c.includes('justify-center') },
+            { label: 'Align to bottom (`items-end`)', test: (c) => c.includes('items-end') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 gap-4 ',
+          codeAfter: '">\n  <Frog /><Bot />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 gap-4 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'gap-4 ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 gap-4 flex justify-center items-end">' + SPRITES.padFrog + SPRITES.padBot + '</div>'
+        },
+        {
+          id: 5, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Dead Center Bullseye',
+          desc: 'Center the Frog both horizontally and vertically in the exact middle of the pond.',
+          hint: 'Use `flex justify-center items-center`.',
+          solution: 'flex justify-center items-center',
+          defaultInput: '',
+          conditions: [
+            { label: 'Enable Flexbox (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Horizontal center (`justify-center`)', test: (c) => c.includes('justify-center') },
+            { label: 'Vertical center (`items-center`)', test: (c) => c.includes('items-center') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 ',
+          codeAfter: '">\n  <Frog />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex justify-center items-center">' + SPRITES.padFrog + '</div>'
+        },
+        {
+          id: 6, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Vertical Column Stack',
+          desc: 'Stack the three characters vertically down the left bank using `flex-col`.',
+          hint: 'Use `flex flex-col`.',
+          solution: 'flex flex-col',
+          defaultInput: 'flex',
+          conditions: [
+            { label: 'Enable Flexbox (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Vertical direction (`flex-col`)', test: (c) => c.includes('flex-col') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 gap-4 ',
+          codeAfter: '">\n  <Frog /><Bot /><Fox />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 gap-4 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'gap-4 ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div><div data-item="3">' + SPRITES.fox + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 gap-4 flex flex-col">' + SPRITES.padFrog + SPRITES.padBot + SPRITES.padFox + '</div>'
+        },
+        {
+          id: 7, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Mirror Row Reverse',
+          desc: 'Reverse the horizontal order of Frog and Fox and align them to the left edge.',
+          hint: 'In `flex-row-reverse`, `justify-end` pushes items to the left! Use `flex flex-row-reverse justify-end`.',
+          solution: 'flex flex-row-reverse justify-end',
+          defaultInput: 'flex',
+          conditions: [
+            { label: 'Enable Flexbox (`flex`)', test: (c) => c.includes('flex') },
+            { label: 'Reverse horizontal order (`flex-row-reverse`)', test: (c) => c.includes('flex-row-reverse') },
+            { label: 'Align to left bank (`justify-end`)', test: (c) => c.includes('justify-end') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 gap-4 ',
+          codeAfter: '">\n  <Frog /><Fox />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 gap-4 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'gap-4 ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.fox + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 gap-4 flex flex-row-reverse justify-end">' + SPRITES.padFrog + SPRITES.padFox + '</div>'
+        },
+        {
+          id: 8, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Bottom-Right Vertical Dock',
+          desc: 'Stack the Frog and Bot vertically and anchor them to the bottom-right corner.',
+          hint: 'Use `flex flex-col justify-end items-end`.',
+          solution: 'flex flex-col justify-end items-end',
+          defaultInput: 'flex flex-col',
+          conditions: [
+            { label: 'Enable vertical Flexbox (`flex flex-col`)', test: (c) => c.includes('flex') && c.includes('flex-col') },
+            { label: 'Push to bottom (`justify-end`)', test: (c) => c.includes('justify-end') },
+            { label: 'Push to right (`items-end`)', test: (c) => c.includes('items-end') }
+          ],
+          codeBefore: '<div id="pond" class="w-full h-full p-6 gap-3 ',
+          codeAfter: '">\n  <Frog /><Bot />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 gap-3 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'gap-3 ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 gap-3 flex flex-col justify-end items-end">' + SPRITES.padFrog + SPRITES.padBot + '</div>'
+        },
+        {
+          id: 9, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Solo Bottom Diver (`self-end`)',
+          desc: 'Keep the Frog and Fox at the top, and send ONLY the middle Bot to the bottom using `self-end`.',
+          hint: 'Type `self-end` on the Bot element.',
+          solution: 'self-end',
+          defaultInput: '',
+          conditions: [
+            { label: 'Align Bot individually to bottom (`self-end`)', test: (c) => c.includes('self-end') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 flex justify-around items-start">\n  <Frog />\n  <Bot class="',
+          codeAfter: '" />\n  <Fox />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 flex justify-around items-start';
+            const bot = document.createElement('div');
+            bot.className = cls;
+            bot.setAttribute('data-target', '1');
+            bot.setAttribute('data-item', '2');
+            apply(bot, cls);
+            bot.innerHTML = SPRITES.bot;
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div>';
+            root.appendChild(bot);
+            const fox = document.createElement('div');
+            fox.setAttribute('data-item', '3');
+            fox.innerHTML = SPRITES.fox;
+            root.appendChild(fox);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex justify-around items-start">' + SPRITES.padFrog + '<div class="self-end">' + SPRITES.padBot + '</div>' + SPRITES.padFox + '</div>'
+        },
+        {
+          id: 10, tier: 1, tierName: 'Tier 1 • Flexbox & Alignment', mode: 'froggy',
+          title: 'Tier 1 Boss: VIP Order Jump (`order-first`)',
+          desc: 'Move the Fox from the end of the row to the very front using `order-first`.',
+          hint: 'Type `order-first`.',
+          solution: 'order-first',
+          defaultInput: '',
+          conditions: [
+            { label: 'Move Fox to front of flex line (`order-first`)', test: (c) => c.includes('order-first') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 flex justify-center items-center gap-5">\n  <Frog /><Bot />\n  <Fox class="',
+          codeAfter: '" />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 flex justify-center items-center gap-5';
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div>';
+            const fox = document.createElement('div');
+            fox.className = cls;
+            fox.setAttribute('data-target', '1');
+            fox.setAttribute('data-item', '3');
+            apply(fox, cls);
+            fox.innerHTML = SPRITES.fox;
+            root.appendChild(fox);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex justify-center items-center gap-5">' + SPRITES.padFrog + SPRITES.padBot + '<div class="order-first">' + SPRITES.padFox + '</div></div>'
+        },
+
+        // --- TIER 2: CSS GRID ARCHITECTURE (11 - 20) ---
+        {
+          id: 11, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: '3-Column Squad Matrix',
+          desc: 'Arrange the 6 squad members into a 3-column CSS Grid.',
+          hint: 'Use `grid grid-cols-3`.',
+          solution: 'grid grid-cols-3',
+          defaultInput: '',
+          conditions: [
+            { label: 'Enable CSS Grid (`grid`)', test: (c) => c.includes('grid') },
+            { label: 'Set 3 equal columns (`grid-cols-3`)', test: (c) => c.includes('grid-cols-3') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 gap-4 place-items-center ',
+          codeAfter: '">\n  <!-- 6 Squad Members -->\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 gap-4 place-items-center ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'gap-4 place-items-center ' + cls);
+            root.innerHTML = [SPRITES.frog, SPRITES.bot, SPRITES.fox, SPRITES.bot, SPRITES.fox, SPRITES.frog]
+              .map((s, i) => '<div data-item="' + (i + 1) + '">' + s + '</div>').join('');
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 gap-4 place-items-center grid grid-cols-3">' +
+            [SPRITES.padFrog, SPRITES.padBot, SPRITES.padFox, SPRITES.padBot, SPRITES.padFox, SPRITES.padFrog].join('') + '</div>'
+        },
+        {
+          id: 12, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Bento Hero Span (`col-span-2`)',
+          desc: 'Make the emerald Hero card span across 2 columns of the 3-column grid.',
+          hint: 'Use `col-span-2`.',
+          solution: 'col-span-2',
+          defaultInput: '',
+          conditions: [
+            { label: 'Span across 2 columns (`col-span-2`)', test: (c) => c.includes('col-span-2') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-cols-3 gap-4">\n  <div class="bg-emerald-500/30 border-2 border-emerald-400 rounded-xl ',
+          codeAfter: '">Hero</div>\n  <!-- 4 Cards -->\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-cols-3 gap-4';
+            const hero = document.createElement('div');
+            hero.className = 'bg-emerald-500/30 border-2 border-emerald-400 rounded-xl flex items-center justify-center font-bold text-emerald-200 ' + cls;
+            hero.setAttribute('data-target', '1');
+            hero.setAttribute('data-item', '1');
+            apply(hero, cls);
+            hero.textContent = 'Hero Card';
+            root.appendChild(hero);
+            for (let i = 2; i <= 5; i++) {
+              const card = document.createElement('div');
+              card.className = 'bg-slate-800 border border-slate-700 rounded-xl flex items-center justify-center text-xs text-slate-400';
+              card.setAttribute('data-item', String(i));
+              card.textContent = 'Tile ' + i;
+              root.appendChild(card);
+            }
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-cols-3 gap-4"><div class="col-span-2 border-2 border-dashed border-emerald-400 rounded-xl"></div><div></div><div></div><div></div><div></div></div>'
+        },
+        {
+          id: 13, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Tall Sidebar (`row-span-2`)',
+          desc: 'Make the cyan Sidebar stretch vertically across 2 grid rows.',
+          hint: 'Use `row-span-2`.',
+          solution: 'row-span-2',
+          defaultInput: '',
+          conditions: [
+            { label: 'Span across 2 grid rows (`row-span-2`)', test: (c) => c.includes('row-span-2') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-cols-3 grid-rows-2 gap-4">\n  <aside class="bg-cyan-500/30 border-2 border-cyan-400 rounded-xl ',
+          codeAfter: '">Sidebar</aside>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-cols-3 grid-rows-2 gap-4';
+            const side = document.createElement('div');
+            side.className = 'bg-cyan-500/30 border-2 border-cyan-400 rounded-xl flex items-center justify-center font-bold text-cyan-200 ' + cls;
+            side.setAttribute('data-target', '1');
+            side.setAttribute('data-item', '1');
+            apply(side, cls);
+            side.textContent = 'Sidebar';
+            root.appendChild(side);
+            root.innerHTML += '<div data-item="2" class="col-span-2 bg-slate-800 rounded-xl flex items-center justify-center text-xs text-slate-400">Top</div><div data-item="3" class="col-span-2 bg-slate-800 rounded-xl flex items-center justify-center text-xs text-slate-400">Bottom</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-cols-3 grid-rows-2 gap-4"><div class="row-span-2 border-2 border-dashed border-cyan-400 rounded-xl"></div><div class="col-span-2"></div><div class="col-span-2"></div></div>'
+        },
+        {
+          id: 14, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Two-Word Grid Center',
+          desc: 'Center the Frog in the exact middle of the stage using `grid place-items-center`.',
+          hint: 'Use `grid place-items-center`.',
+          solution: 'grid place-items-center',
+          defaultInput: '',
+          conditions: [
+            { label: 'Enable CSS Grid (`grid`)', test: (c) => c.includes('grid') },
+            { label: 'Center along both axes (`place-items-center`)', test: (c) => c.includes('place-items-center') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 ',
+          codeAfter: '">\n  <Frog />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid place-items-center">' + SPRITES.padFrog + '</div>'
+        },
+        {
+          id: 15, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Column-First Flow (`grid-flow-col`)',
+          desc: 'Fill the 2-row grid top-to-bottom column-by-column using `grid-flow-col`.',
+          hint: 'Use `grid-flow-col`.',
+          solution: 'grid-flow-col',
+          defaultInput: '',
+          conditions: [
+            { label: 'Auto-place items by column (`grid-flow-col`)', test: (c) => c.includes('grid-flow-col') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-rows-2 gap-4 place-items-center ',
+          codeAfter: '">\n  <Frog /><Bot /><Fox /><Frog2 />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-rows-2 gap-4 place-items-center ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'grid grid-rows-2 gap-4 place-items-center ' + cls);
+            root.innerHTML = [SPRITES.frog, SPRITES.bot, SPRITES.fox, SPRITES.frog]
+              .map((s, i) => '<div data-item="' + (i + 1) + '">' + s + '</div>').join('');
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-rows-2 gap-4 place-items-center grid-flow-col">' +
+            [SPRITES.padFrog, SPRITES.padBot, SPRITES.padFox, SPRITES.padFrog].join('') + '</div>'
+        },
+        {
+          id: 16, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Grid Track Placement (`col-start-2 col-end-4`)',
+          desc: 'Position the Bot card between grid column lines 2 and 4 inside a 4-column grid.',
+          hint: 'Use `col-start-2 col-end-4`.',
+          solution: 'col-start-2 col-end-4',
+          defaultInput: '',
+          conditions: [
+            { label: 'Start at column line 2 (`col-start-2`)', test: (c) => c.includes('col-start-2') },
+            { label: 'End at column line 4 (`col-end-4`)', test: (c) => c.includes('col-end-4') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-cols-4 gap-3 items-center">\n  <div class="h-20 bg-cyan-500/30 border-2 border-cyan-400 rounded-xl ',
+          codeAfter: '">Bot</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-cols-4 gap-3 items-center';
+            const box = document.createElement('div');
+            box.className = 'h-20 bg-cyan-500/30 border-2 border-cyan-400 rounded-xl flex items-center justify-center font-bold text-cyan-200 ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, cls);
+            box.textContent = '🤖 Bot';
+            root.appendChild(box);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-cols-4 gap-3 items-center"><div class="h-20 col-start-2 col-end-4 border-2 border-dashed border-cyan-400 rounded-xl"></div></div>'
+        },
+        {
+          id: 17, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Asymmetric Grid Gutters (`gap-x-12 gap-y-2`)',
+          desc: 'Give the 2-column grid wide horizontal spacing (`gap-x-12`) and tight vertical spacing (`gap-y-2`).',
+          hint: 'Use `gap-x-12 gap-y-2`.',
+          solution: 'gap-x-12 gap-y-2',
+          defaultInput: '',
+          conditions: [
+            { label: 'Wide horizontal column gap (`gap-x-12`)', test: (c) => c.includes('gap-x-12') },
+            { label: 'Tight vertical row gap (`gap-y-2`)', test: (c) => c.includes('gap-y-2') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-cols-2 place-content-center ',
+          codeAfter: '">\n  <Frog /><Bot /><Fox /><Frog2 />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-cols-2 place-content-center ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'grid grid-cols-2 ' + cls);
+            root.innerHTML = [SPRITES.frog, SPRITES.bot, SPRITES.fox, SPRITES.frog]
+              .map((s, i) => '<div data-item="' + (i + 1) + '">' + s + '</div>').join('');
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-cols-2 place-content-center gap-x-12 gap-y-2">' +
+            [SPRITES.padFrog, SPRITES.padBot, SPRITES.padFox, SPRITES.padFrog].join('') + '</div>'
+        },
+        {
+          id: 18, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Full-Width Footer (`col-span-full`)',
+          desc: 'Stretch the bottom footer banner across all 4 columns using `col-span-full`.',
+          hint: 'Use `col-span-full`.',
+          solution: 'col-span-full',
+          defaultInput: '',
+          conditions: [
+            { label: 'Span across all columns (`col-span-full`)', test: (c) => c.includes('col-span-full') || c.includes('col-span-4') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-cols-4 gap-3">\n  <!-- 4 Top Tiles -->\n  <footer class="bg-amber-500/30 border-2 border-amber-400 rounded-xl ',
+          codeAfter: '">Footer</footer>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-cols-4 gap-3';
+            for (let i = 1; i <= 4; i++) {
+              root.innerHTML += '<div data-item="' + i + '" class="bg-slate-800 rounded-xl flex items-center justify-center text-xs text-slate-400">' + i + '</div>';
+            }
+            const footer = document.createElement('div');
+            footer.className = 'bg-amber-500/30 border-2 border-amber-400 rounded-xl flex items-center justify-center font-bold text-amber-200 ' + cls;
+            footer.setAttribute('data-target', '1');
+            footer.setAttribute('data-item', '5');
+            apply(footer, cls);
+            footer.textContent = 'Full-Width Footer';
+            root.appendChild(footer);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-cols-4 gap-3"><div></div><div></div><div></div><div></div><div class="col-span-full border-2 border-dashed border-amber-400 rounded-xl"></div></div>'
+        },
+        {
+          id: 19, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Grid Cell Corner (`place-self-end`)',
+          desc: 'Align the Frog to the bottom-right corner of its grid cell using `place-self-end`.',
+          hint: 'Use `place-self-end`.',
+          solution: 'place-self-end',
+          defaultInput: '',
+          conditions: [
+            { label: 'Align self to bottom-right (`place-self-end`)', test: (c) => c.includes('place-self-end') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 grid grid-cols-2 gap-4">\n  <div class="border border-slate-700 rounded-xl p-3 grid">\n    <Frog class="',
+          codeAfter: '" />\n  </div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 grid grid-cols-2 gap-4';
+            const cell1 = document.createElement('div');
+            cell1.className = 'border border-slate-700 rounded-xl p-3 grid';
+            const frog = document.createElement('div');
+            frog.className = cls;
+            frog.setAttribute('data-target', '1');
+            frog.setAttribute('data-item', '1');
+            apply(frog, cls);
+            frog.innerHTML = SPRITES.frog;
+            cell1.appendChild(frog);
+            root.appendChild(cell1);
+            root.innerHTML += '<div class="border border-slate-700 rounded-xl"></div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 grid grid-cols-2 gap-4"><div class="p-3 grid"><div class="place-self-end">' + SPRITES.padFrog + '</div></div><div></div></div>'
+        },
+        {
+          id: 20, tier: 2, tierName: 'Tier 2 • CSS Grid Architecture', mode: 'froggy',
+          title: 'Tier 2 Boss: 2x2 Bento Feature Tile',
+          desc: 'Make the Bento Pro showcase block span 2 columns AND 2 rows inside a 3x3 grid.',
+          hint: 'Use `col-span-2 row-span-2`.',
+          solution: 'col-span-2 row-span-2',
+          defaultInput: '',
+          conditions: [
+            { label: 'Span 2 columns (`col-span-2`)', test: (c) => c.includes('col-span-2') },
+            { label: 'Span 2 rows (`row-span-2`)', test: (c) => c.includes('row-span-2') }
+          ],
+          codeBefore: '<div class="w-full h-full p-5 grid grid-cols-3 grid-rows-3 gap-3">\n  <div class="bg-emerald-500/30 border-2 border-emerald-400 rounded-xl ',
+          codeAfter: '">BENTO PRO</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-5 grid grid-cols-3 grid-rows-3 gap-3';
+            const main = document.createElement('div');
+            main.className = 'bg-emerald-500/30 border-2 border-emerald-400 rounded-xl flex items-center justify-center font-extrabold text-emerald-200 ' + cls;
+            main.setAttribute('data-target', '1');
+            main.setAttribute('data-item', '1');
+            apply(main, cls);
+            main.textContent = 'BENTO PRO';
+            root.appendChild(main);
+            for (let i = 2; i <= 6; i++) {
+              root.innerHTML += '<div data-item="' + i + '" class="bg-slate-800 rounded-xl"></div>';
+            }
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-5 grid grid-cols-3 grid-rows-3 gap-3"><div class="col-span-2 row-span-2 border-2 border-dashed border-emerald-400 rounded-xl"></div><div></div><div></div><div></div><div></div><div></div></div>'
+        },
+
+        // --- TIER 3: SPACING, PADDING, MARGIN & BORDERS (21 - 30) ---
+        {
+          id: 21, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Horizontal Auto Margin (`mx-auto`)',
+          desc: 'Center the fixed-width card horizontally using `mx-auto`.',
+          hint: 'Use `mx-auto`.',
+          solution: 'mx-auto',
+          defaultInput: '',
+          conditions: [
+            { label: 'Center block horizontally (`mx-auto`)', test: (c) => c.includes('mx-auto') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6">\n  <div class="w-48 h-24 bg-sky-500/30 border-2 border-sky-400 rounded-xl ',
+          codeAfter: '">Centered</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6';
+            const box = document.createElement('div');
+            box.className = 'w-48 h-24 bg-sky-500/30 border-2 border-sky-400 rounded-xl flex items-center justify-center font-bold text-sky-200 ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, cls);
+            box.textContent = 'Centered Box';
+            root.appendChild(box);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6"><div class="w-48 h-24 mx-auto border-2 border-dashed border-sky-400 rounded-xl"></div></div>'
+        },
+        {
+          id: 22, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Uniform Inner Padding (`p-8`)',
+          desc: 'Add `p-8` (2rem padding on all sides) so the Frog lands squarely on the pad.',
+          hint: 'Use `p-8`.',
+          solution: 'p-8',
+          defaultInput: 'p-0',
+          conditions: [
+            { label: 'Apply 2rem uniform padding (`p-8`)', test: (c) => c.includes('p-8') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-start justify-start ',
+          codeAfter: '">\n  <Frog />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-start justify-start ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'flex items-start justify-start ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full flex items-start justify-start p-8">' + SPRITES.padFrog + '</div>'
+        },
+        {
+          id: 23, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Directional Padding (`px-12 py-6`)',
+          desc: 'Apply horizontal padding `px-12` and vertical padding `py-6` to align the Bot.',
+          hint: 'Use `px-12 py-6`.',
+          solution: 'px-12 py-6',
+          defaultInput: '',
+          conditions: [
+            { label: 'Horizontal padding 3rem (`px-12`)', test: (c) => c.includes('px-12') },
+            { label: 'Vertical padding 1.5rem (`py-6`)', test: (c) => c.includes('py-6') }
+          ],
+          codeBefore: '<div class="w-full h-full flex ',
+          codeAfter: '">\n  <Bot />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex ' + cls;
+            root.setAttribute('data-target', '1');
+            apply(root, 'flex ' + cls);
+            root.innerHTML = '<div data-item="1">' + SPRITES.bot + '</div>';
+            return root;
+          },
+          guides: () => '<div class="w-full h-full flex px-12 py-6">' + SPRITES.padBot + '</div>'
+        },
+        {
+          id: 24, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Outer Margin Offset (`mt-8 ml-10`)',
+          desc: 'Push the Fox outward from the top-left corner using top margin `mt-8` and left margin `ml-10`.',
+          hint: 'Use `mt-8 ml-10`.',
+          solution: 'mt-8 ml-10',
+          defaultInput: 'm-0',
+          conditions: [
+            { label: 'Top margin 2rem (`mt-8`)', test: (c) => c.includes('mt-8') },
+            { label: 'Left margin 2.5rem (`ml-10`)', test: (c) => c.includes('ml-10') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-start justify-start">\n  <Fox class="',
+          codeAfter: '" />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-start justify-start';
+            const fox = document.createElement('div');
+            fox.className = cls;
+            fox.setAttribute('data-target', '1');
+            fox.setAttribute('data-item', '1');
+            apply(fox, cls);
+            fox.innerHTML = SPRITES.fox;
+            root.appendChild(fox);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full flex items-start justify-start"><div class="mt-8 ml-10">' + SPRITES.padFox + '</div></div>'
+        },
+        {
+          id: 25, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'battle',
+          title: 'Box Model Card: Margin, Padding & Border',
+          desc: 'Style the card with outer margin `m-6`, inner padding `p-6`, and a 2px emerald border (`border-2 border-emerald-400`).',
+          hint: 'Use `m-6 p-6 border-2 border-emerald-400`.',
+          solution: 'm-6 p-6 border-2 border-emerald-400',
+          defaultInput: 'm-0 p-2',
+          conditions: [
+            { label: 'Outer margin (`m-6`)', test: (c) => c.includes('m-6') },
+            { label: 'Inner padding (`p-6`)', test: (c) => c.includes('p-6') },
+            { label: '2px emerald border (`border-2 border-emerald-400`)', test: (c) => c.includes('border-2') && c.includes('border-emerald-400') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="bg-slate-800 rounded-xl text-emerald-300 font-bold ',
+          codeAfter: '">Box Model Card</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const box = document.createElement('div');
+            box.className = 'bg-slate-800 rounded-xl text-emerald-300 font-bold ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'bg-slate-800 rounded-xl text-emerald-300 font-bold ' + cls);
+            box.textContent = 'Box Model Card';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 26, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'battle',
+          title: 'Left Accent Callout (`border-l-4 border-sky-400`)',
+          desc: 'Create a documentation callout with a thick 4px sky-blue left border (`border-l-4 border-sky-400`), `bg-slate-800`, and `p-4`.',
+          hint: 'Use `border-l-4 border-sky-400 bg-slate-800 p-4`.',
+          solution: 'border-l-4 border-sky-400 bg-slate-800 p-4',
+          defaultInput: 'p-2',
+          conditions: [
+            { label: 'Thick left border (`border-l-4 border-sky-400`)', test: (c) => c.includes('border-l-4') && c.includes('border-sky-400') },
+            { label: 'Slate background (`bg-slate-800`)', test: (c) => c.includes('bg-slate-800') },
+            { label: 'Comfortable padding (`p-4`)', test: (c) => c.includes('p-4') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center p-6">\n  <div class="w-64 rounded-r-xl text-sky-300 font-semibold ',
+          codeAfter: '">Pro Tip Callout</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center p-6';
+            const box = document.createElement('div');
+            box.className = 'w-64 rounded-r-xl text-sky-300 font-semibold ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'text-sky-300 font-semibold ' + cls);
+            box.textContent = 'Pro Tip Callout';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 27, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: '50% Progress Width (`w-1/2`)',
+          desc: 'Expand the emerald progress bar to half width (`w-1/2`).',
+          hint: 'Use `w-1/2`.',
+          solution: 'w-1/2',
+          defaultInput: 'w-1/3',
+          conditions: [
+            { label: 'Set width to 50% (`w-1/2`)', test: (c) => c.includes('w-1/2') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 flex items-center">\n  <div class="w-full bg-slate-800 p-2 rounded-2xl">\n    <div class="h-12 bg-emerald-500 rounded-xl ',
+          codeAfter: '">50%</div>\n  </div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 flex items-center';
+            const track = document.createElement('div');
+            track.className = 'w-full bg-slate-800 p-2 rounded-2xl';
+            const bar = document.createElement('div');
+            bar.className = 'h-12 bg-emerald-500 rounded-xl flex items-center justify-center font-extrabold text-slate-950 ' + cls;
+            bar.setAttribute('data-target', '1');
+            bar.setAttribute('data-item', '1');
+            apply(bar, 'bg-emerald-500 rounded-xl text-slate-950 font-extrabold ' + cls);
+            bar.textContent = '50%';
+            track.appendChild(bar);
+            root.appendChild(track);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex items-center"><div class="w-full p-2"><div class="h-12 w-1/2 border-2 border-dashed border-emerald-300 rounded-xl"></div></div></div>'
+        },
+        {
+          id: 28, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Sibling Spacing (`space-x-6`)',
+          desc: 'Add horizontal spacing between child avatars using `space-x-6`.',
+          hint: 'Use `space-x-6`.',
+          solution: 'space-x-6',
+          defaultInput: '',
+          conditions: [
+            { label: 'Add horizontal child spacing (`space-x-6`)', test: (c) => c.includes('space-x-6') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 flex items-center ',
+          codeAfter: '">\n  <Frog /><Bot /><Fox />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 flex items-center ' + cls;
+            root.setAttribute('data-target', '1');
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div><div data-item="3">' + SPRITES.fox + '</div>';
+            apply(root, 'flex items-center ' + cls);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex items-center space-x-6">' + SPRITES.padFrog + SPRITES.padBot + SPRITES.padFox + '</div>'
+        },
+        {
+          id: 29, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Overlapping Avatar Stack (`-space-x-4`)',
+          desc: 'Overlap the avatars horizontally using negative margin spacing (`-space-x-4`).',
+          hint: 'Use `-space-x-4`.',
+          solution: '-space-x-4',
+          defaultInput: 'space-x-4',
+          conditions: [
+            { label: 'Overlap avatars with negative spacing (`-space-x-4`)', test: (c) => c.includes('-space-x-4') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 flex items-center justify-center ',
+          codeAfter: '">\n  <Frog /><Bot /><Fox />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 flex items-center justify-center ' + cls;
+            root.setAttribute('data-target', '1');
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div><div data-item="3">' + SPRITES.fox + '</div>';
+            apply(root, 'flex items-center justify-center ' + cls);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex items-center justify-center -space-x-4">' + SPRITES.padFrog + SPRITES.padBot + SPRITES.padFox + '</div>'
+        },
+        {
+          id: 30, tier: 3, tierName: 'Tier 3 • Spacing, Margin & Borders', mode: 'froggy',
+          title: 'Tier 3 Boss: Auto-Push Right (`ml-auto`)',
+          desc: 'Keep Frog and Bot on the left, and push ONLY the Fox to the far right using `ml-auto`.',
+          hint: 'Use `ml-auto`.',
+          solution: 'ml-auto',
+          defaultInput: '',
+          conditions: [
+            { label: 'Push Fox to far right (`ml-auto`)', test: (c) => c.includes('ml-auto') }
+          ],
+          codeBefore: '<div class="w-full h-full p-6 flex items-center gap-3">\n  <Frog /><Bot />\n  <Fox class="',
+          codeAfter: '" />\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full p-6 flex items-center gap-3';
+            root.innerHTML = '<div data-item="1">' + SPRITES.frog + '</div><div data-item="2">' + SPRITES.bot + '</div>';
+            const fox = document.createElement('div');
+            fox.className = cls;
+            fox.setAttribute('data-target', '1');
+            fox.setAttribute('data-item', '3');
+            apply(fox, cls);
+            fox.innerHTML = SPRITES.fox;
+            root.appendChild(fox);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full p-6 flex items-center gap-3">' + SPRITES.padFrog + SPRITES.padBot + '<div class="ml-auto">' + SPRITES.padFox + '</div></div>'
+        },
+
+        // --- TIER 4: MULTI-CONDITION SCENARIOS & VISUAL STYLING (31 - 40) ---
+        {
+          id: 31, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'Multi-Condition #1: Bold, Red & Centered Text',
+          desc: 'Multi-Condition Challenge! Make the heading text bold (`font-bold`), color it red (`text-red-500`), and align it to the center (`text-center`).',
+          hint: 'Combine `font-bold text-red-500 text-center`.',
+          solution: 'font-bold text-red-500 text-center',
+          defaultInput: 'text-white',
+          conditions: [
+            { label: 'Condition 1: Make text bold (`font-bold`)', test: (c) => c.includes('font-bold') || c.includes('font-extrabold') },
+            { label: 'Condition 2: Make text red (`text-red-500`)', test: (c) => c.includes('text-red-500') },
+            { label: 'Condition 3: Put text to center (`text-center`)', test: (c) => c.includes('text-center') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center p-6">\n  <p class="w-full text-2xl ',
+          codeAfter: '">Tailwind Alert Text</p>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center p-6';
+            const p = document.createElement('p');
+            p.className = 'w-full text-2xl ' + cls;
+            p.setAttribute('data-target', '1');
+            p.setAttribute('data-item', '1');
+            apply(p, 'w-full text-2xl ' + cls);
+            p.textContent = 'Tailwind Alert Text';
+            root.appendChild(p);
+            return root;
+          }
+        },
+        {
+          id: 32, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'Multi-Condition #2: Centered Flex Box + Bold Red Text + Border',
+          desc: 'Center the text inside the box using Flexbox (`flex items-center justify-center`), make the text bold (`font-bold`) and red (`text-red-500`), and add a red border (`border-2 border-red-500`).',
+          hint: 'Use `flex items-center justify-center font-bold text-red-500 border-2 border-red-500`.',
+          solution: 'flex items-center justify-center font-bold text-red-500 border-2 border-red-500',
+          defaultInput: 'text-white',
+          conditions: [
+            { label: 'Center inside box (`flex items-center justify-center`)', test: (c) => c.includes('flex') && c.includes('items-center') && c.includes('justify-center') },
+            { label: 'Bold & red text (`font-bold text-red-500`)', test: (c) => c.includes('font-bold') && c.includes('text-red-500') },
+            { label: 'Red 2px border (`border-2 border-red-500`)', test: (c) => c.includes('border-2') && c.includes('border-red-500') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center p-6">\n  <div class="w-64 h-28 rounded-2xl bg-slate-900 ',
+          codeAfter: '">CRITICAL WARNING</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center p-6';
+            const box = document.createElement('div');
+            box.className = 'w-64 h-28 rounded-2xl bg-slate-900 ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'rounded-2xl bg-slate-900 ' + cls);
+            box.textContent = 'CRITICAL WARNING';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 33, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'Multi-Condition #3: Danger Banner (Bg, Color, Padding & Center)',
+          desc: 'Build a danger alert banner: red background (`bg-red-600`), white bold text (`text-white font-bold`), centered (`text-center`), with `p-4` padding and `rounded-xl` corners.',
+          hint: 'Use `bg-red-600 text-white font-bold text-center p-4 rounded-xl`.',
+          solution: 'bg-red-600 text-white font-bold text-center p-4 rounded-xl',
+          defaultInput: 'bg-slate-800 p-2',
+          conditions: [
+            { label: 'Red background (`bg-red-600`)', test: (c) => c.includes('bg-red-600') },
+            { label: 'White bold centered text (`text-white font-bold text-center`)', test: (c) => c.includes('text-white') && c.includes('font-bold') && c.includes('text-center') },
+            { label: 'Padding `p-4` & rounded `rounded-xl`', test: (c) => c.includes('p-4') && c.includes('rounded-xl') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center p-6">\n  <div class="w-72 ',
+          codeAfter: '">System Alert Banner</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center p-6';
+            const box = document.createElement('div');
+            box.className = 'w-72 ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, cls);
+            box.textContent = 'System Alert Banner';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 34, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'Multi-Condition #4: Emerald Pill Status Badge',
+          desc: 'Craft a pill badge: dark emerald background (`bg-emerald-950`), emerald text (`text-emerald-300`), bold (`font-bold`), emerald border (`border-2 border-emerald-400`), padding (`px-5 py-2`), and pill shape (`rounded-full`).',
+          hint: 'Use `bg-emerald-950 text-emerald-300 font-bold border-2 border-emerald-400 px-5 py-2 rounded-full`.',
+          solution: 'bg-emerald-950 text-emerald-300 font-bold border-2 border-emerald-400 px-5 py-2 rounded-full',
+          defaultInput: 'bg-slate-800 px-3 py-1',
+          conditions: [
+            { label: 'Dark emerald bg & text (`bg-emerald-950 text-emerald-300`)', test: (c) => c.includes('bg-emerald-950') && c.includes('text-emerald-300') },
+            { label: 'Bold text & border (`font-bold border-2 border-emerald-400`)', test: (c) => c.includes('font-bold') && c.includes('border-2') && c.includes('border-emerald-400') },
+            { label: 'Padding `px-5 py-2` & pill `rounded-full`', test: (c) => c.includes('px-5') && c.includes('py-2') && c.includes('rounded-full') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <span class="',
+          codeAfter: '">● ONLINE</span>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const badge = document.createElement('span');
+            badge.className = cls;
+            badge.setAttribute('data-target', '1');
+            badge.setAttribute('data-item', '1');
+            apply(badge, cls);
+            badge.textContent = '● ONLINE';
+            root.appendChild(badge);
+            return root;
+          }
+        },
+        {
+          id: 35, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'Multi-Condition #5: Sky Card (Margin, Padding, Color, Border & Center)',
+          desc: 'Style the card with margin `m-4`, padding `p-6`, background `bg-slate-800`, border `border-2 border-sky-400`, bold sky text `font-bold text-sky-300`, and centered text `text-center`.',
+          hint: 'Use `m-4 p-6 bg-slate-800 border-2 border-sky-400 font-bold text-sky-300 text-center`.',
+          solution: 'm-4 p-6 bg-slate-800 border-2 border-sky-400 font-bold text-sky-300 text-center',
+          defaultInput: 'p-2',
+          conditions: [
+            { label: 'Margin `m-4` & Padding `p-6`', test: (c) => c.includes('m-4') && c.includes('p-6') },
+            { label: 'Slate bg & Sky border (`bg-slate-800 border-2 border-sky-400`)', test: (c) => c.includes('bg-slate-800') && c.includes('border-2') && c.includes('border-sky-400') },
+            { label: 'Bold centered sky text (`font-bold text-sky-300 text-center`)', test: (c) => c.includes('font-bold') && c.includes('text-sky-300') && c.includes('text-center') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-64 rounded-2xl ',
+          codeAfter: '">Sky Module Card</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const card = document.createElement('div');
+            card.className = 'w-64 rounded-2xl ' + cls;
+            card.setAttribute('data-target', '1');
+            card.setAttribute('data-item', '1');
+            apply(card, 'rounded-2xl ' + cls);
+            card.textContent = 'Sky Module Card';
+            root.appendChild(card);
+            return root;
+          }
+        },
+        {
+          id: 36, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'CSSBattle: Cyber Gradient Tile',
+          desc: 'Paint the rounded square with a cyan-to-blue horizontal gradient (`bg-gradient-to-r from-cyan-500 to-blue-600`).',
+          hint: 'Use `bg-gradient-to-r from-cyan-500 to-blue-600`.',
+          solution: 'bg-gradient-to-r from-cyan-500 to-blue-600',
+          defaultInput: 'bg-slate-700',
+          conditions: [
+            { label: 'Rightward gradient (`bg-gradient-to-r`)', test: (c) => c.includes('bg-gradient-to-r') },
+            { label: 'Cyan to Blue stops (`from-cyan-500 to-blue-600`)', test: (c) => c.includes('from-cyan-500') && c.includes('to-blue-600') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-44 h-44 rounded-3xl ',
+          codeAfter: '"></div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const box = document.createElement('div');
+            box.className = 'w-44 h-44 rounded-3xl ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'rounded-3xl ' + cls);
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 37, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'CSSBattle: Dashed Amber VIP Ticket',
+          desc: 'Style the VIP coupon with a 4px dashed amber border (`border-4 border-dashed border-amber-400`) and centered bold amber text.',
+          hint: 'Use `border-4 border-dashed border-amber-400 font-bold text-amber-300 text-center`.',
+          solution: 'border-4 border-dashed border-amber-400 font-bold text-amber-300 text-center',
+          defaultInput: '',
+          conditions: [
+            { label: '4px dashed amber border (`border-4 border-dashed border-amber-400`)', test: (c) => c.includes('border-4') && c.includes('border-dashed') && c.includes('border-amber-400') },
+            { label: 'Centered bold amber text (`font-bold text-amber-300 text-center`)', test: (c) => c.includes('font-bold') && c.includes('text-amber-300') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-56 h-28 bg-slate-900 rounded-2xl flex items-center justify-center ',
+          codeAfter: '">VIP PASS</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const box = document.createElement('div');
+            box.className = 'w-56 h-28 bg-slate-900 rounded-2xl flex items-center justify-center ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'bg-slate-900 rounded-2xl flex items-center justify-center ' + cls);
+            box.textContent = 'VIP PASS';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 38, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'CSSBattle: Editorial Uppercase Headline',
+          desc: 'Style the title with `text-3xl font-extrabold uppercase tracking-widest text-cyan-300 text-center`.',
+          hint: 'Use `text-3xl font-extrabold uppercase tracking-widest text-cyan-300 text-center`.',
+          solution: 'text-3xl font-extrabold uppercase tracking-widest text-cyan-300 text-center',
+          defaultInput: 'text-white',
+          conditions: [
+            { label: 'Large bold uppercase (`text-3xl font-extrabold uppercase`)', test: (c) => c.includes('text-3xl') && c.includes('font-extrabold') && c.includes('uppercase') },
+            { label: 'Wide tracking & centered cyan (`tracking-widest text-cyan-300 text-center`)', test: (c) => c.includes('tracking-widest') && c.includes('text-cyan-300') && c.includes('text-center') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <h1 class="w-full ',
+          codeAfter: '">TAILWIND</h1>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const h1 = document.createElement('h1');
+            h1.className = 'w-full ' + cls;
+            h1.setAttribute('data-target', '1');
+            h1.setAttribute('data-item', '1');
+            apply(h1, 'w-full ' + cls);
+            h1.textContent = 'TAILWIND';
+            root.appendChild(h1);
+            return root;
+          }
+        },
+        {
+          id: 39, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'CSSBattle: Organic Leaf Geometry',
+          desc: 'Round ONLY the top-left (`rounded-tl-full`) and bottom-right (`rounded-br-full`) corners.',
+          hint: 'Use `rounded-tl-full rounded-br-full`.',
+          solution: 'rounded-tl-full rounded-br-full',
+          defaultInput: '',
+          conditions: [
+            { label: 'Top-left full radius (`rounded-tl-full`)', test: (c) => c.includes('rounded-tl-full') },
+            { label: 'Bottom-right full radius (`rounded-br-full`)', test: (c) => c.includes('rounded-br-full') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-40 h-40 bg-emerald-500 ',
+          codeAfter: '"></div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const leaf = document.createElement('div');
+            leaf.className = 'w-40 h-40 bg-emerald-500 ' + cls;
+            leaf.setAttribute('data-target', '1');
+            leaf.setAttribute('data-item', '1');
+            apply(leaf, 'bg-emerald-500 ' + cls);
+            root.appendChild(leaf);
+            return root;
+          }
+        },
+        {
+          id: 40, tier: 4, tierName: 'Tier 4 • Multi-Condition & Visual Styling', mode: 'battle',
+          title: 'Tier 4 Boss: Neon Halo & Shadow Card',
+          desc: 'Combine `ring-4 ring-emerald-400 shadow-2xl bg-slate-800 rounded-full` on the circular avatar.',
+          hint: 'Use `ring-4 ring-emerald-400 shadow-2xl bg-slate-800 rounded-full`.',
+          solution: 'ring-4 ring-emerald-400 shadow-2xl bg-slate-800 rounded-full',
+          defaultInput: 'bg-slate-800',
+          conditions: [
+            { label: 'Emerald ring halo (`ring-4 ring-emerald-400`)', test: (c) => c.includes('ring-4') && c.includes('ring-emerald-400') },
+            { label: 'Circle & deep shadow (`rounded-full shadow-2xl`)', test: (c) => c.includes('rounded-full') && c.includes('shadow-2xl') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-32 h-32 flex items-center justify-center text-5xl ',
+          codeAfter: '">🐸</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const circle = document.createElement('div');
+            circle.className = 'w-32 h-32 flex items-center justify-center text-5xl ' + cls;
+            circle.setAttribute('data-target', '1');
+            circle.setAttribute('data-item', '1');
+            apply(circle, 'flex items-center justify-center ' + cls);
+            circle.textContent = '🐸';
+            root.appendChild(circle);
+            return root;
+          }
+        },
+
+        // --- TIER 5: POSITIONING, TRANSFORMS & GRANDMASTER BOSSES (41 - 50) ---
+        {
+          id: 41, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'froggy',
+          title: 'Corner Notification Dot (`absolute top-0 right-0`)',
+          desc: 'Pin the red notification badge to the top-right corner of the relative box.',
+          hint: 'Use `absolute top-0 right-0`.',
+          solution: 'absolute top-0 right-0',
+          defaultInput: '',
+          conditions: [
+            { label: 'Absolute positioning (`absolute`)', test: (c) => c.includes('absolute') },
+            { label: 'Top-right coordinates (`top-0 right-0`)', test: (c) => c.includes('top-0') && c.includes('right-0') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="relative w-24 h-24 rounded-2xl bg-slate-800 border border-slate-700">\n    <span class="w-6 h-6 rounded-full bg-rose-500 ',
+          codeAfter: '">3</span>\n  </div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const card = document.createElement('div');
+            card.className = 'relative w-24 h-24 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-3xl';
+            card.textContent = '🤖';
+            const badge = document.createElement('span');
+            badge.className = 'w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center ' + cls;
+            badge.setAttribute('data-target', '1');
+            badge.setAttribute('data-item', '1');
+            apply(badge, 'rounded-full bg-rose-500 text-white font-bold flex items-center justify-center ' + cls);
+            badge.textContent = '3';
+            card.appendChild(badge);
+            root.appendChild(card);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full flex items-center justify-center"><div class="relative w-24 h-24"><span class="w-6 h-6 rounded-full border-2 border-dashed border-rose-400 absolute top-0 right-0"></span></div></div>'
+        },
+        {
+          id: 42, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'froggy',
+          title: 'Floating Offset Chip (`absolute -top-3 -right-3`)',
+          desc: 'Offset the NEW badge outside the top-right corner using `-top-3 -right-3`.',
+          hint: 'Use `absolute -top-3 -right-3`.',
+          solution: 'absolute -top-3 -right-3',
+          defaultInput: 'absolute top-0 right-0',
+          conditions: [
+            { label: 'Absolute positioning (`absolute`)', test: (c) => c.includes('absolute') },
+            { label: 'Negative offset (`-top-3 -right-3`)', test: (c) => c.includes('-top-3') && c.includes('-right-3') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="relative w-28 h-28 rounded-2xl bg-slate-800 border border-slate-700">\n    <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold ',
+          codeAfter: '">NEW</span>\n  </div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const card = document.createElement('div');
+            card.className = 'relative w-28 h-28 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-3xl';
+            card.textContent = '🐸';
+            const badge = document.createElement('span');
+            badge.className = 'px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold ' + cls;
+            badge.setAttribute('data-target', '1');
+            badge.setAttribute('data-item', '1');
+            apply(badge, 'px-2 rounded-full bg-emerald-400 text-slate-950 font-extrabold ' + cls);
+            badge.textContent = 'NEW';
+            card.appendChild(badge);
+            root.appendChild(card);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full flex items-center justify-center"><div class="relative w-28 h-28"><span class="px-2 py-0.5 rounded-full border-2 border-dashed border-emerald-300 text-transparent text-xs font-extrabold absolute -top-3 -right-3">NEW</span></div></div>'
+        },
+        {
+          id: 43, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'Z-Index Front Stack (`z-30`)',
+          desc: 'Bring the Emerald Frog card to the very front above the `z-20` indigo card using `z-30`.',
+          hint: 'Use `z-30`.',
+          solution: 'z-30',
+          defaultInput: 'z-10',
+          conditions: [
+            { label: 'Raise stacking order above z-20 (`z-30`)', test: (c) => c.includes('z-30') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center relative">\n  <div class="w-28 h-28 rounded-2xl bg-emerald-500 border-2 border-white -mr-8 ',
+          codeAfter: '">🐸 FRONT</div>\n  <div class="w-28 h-28 rounded-2xl bg-indigo-600 z-20">🤖 MID</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center relative';
+            const front = document.createElement('div');
+            front.className = 'w-28 h-28 rounded-2xl bg-emerald-500 border-2 border-white -mr-8 flex items-center justify-center font-extrabold text-slate-950 shadow-xl ' + cls;
+            front.setAttribute('data-target', '1');
+            front.setAttribute('data-item', '1');
+            apply(front, 'rounded-2xl bg-emerald-500 border-2 border-white flex items-center justify-center font-extrabold text-slate-950 ' + cls);
+            front.textContent = '🐸 FRONT';
+            const mid = document.createElement('div');
+            mid.className = 'w-28 h-28 rounded-2xl bg-indigo-600 z-20 flex items-center justify-center font-bold text-white shadow-xl';
+            mid.style.zIndex = '20';
+            mid.textContent = '🤖 MID';
+            root.appendChild(front);
+            root.appendChild(mid);
+            return root;
+          }
+        },
+        {
+          id: 44, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'Diamond Rotation (`rotate-45`)',
+          desc: 'Rotate the square tile 45 degrees clockwise using `rotate-45`.',
+          hint: 'Use `rotate-45`.',
+          solution: 'rotate-45',
+          defaultInput: '',
+          conditions: [
+            { label: 'Rotate 45 degrees (`rotate-45`)', test: (c) => c.includes('rotate-45') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-32 h-32 rounded-2xl bg-sky-500 ',
+          codeAfter: '"></div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const box = document.createElement('div');
+            box.className = 'w-32 h-32 rounded-2xl bg-sky-500 ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'rounded-2xl bg-sky-500 ' + cls);
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 45, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'Power-Up Scale (`scale-125`)',
+          desc: 'Enlarge the frog avatar to 125% size using `scale-125`.',
+          hint: 'Use `scale-125`.',
+          solution: 'scale-125',
+          defaultInput: '',
+          conditions: [
+            { label: 'Scale up to 1.25x (`scale-125`)', test: (c) => c.includes('scale-125') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-24 h-24 rounded-2xl bg-emerald-500/30 border-2 border-emerald-400 ',
+          codeAfter: '">🐸</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const box = document.createElement('div');
+            box.className = 'w-24 h-24 rounded-2xl bg-emerald-500/30 border-2 border-emerald-400 flex items-center justify-center text-4xl ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'rounded-2xl border-2 border-emerald-400 flex items-center justify-center ' + cls);
+            box.textContent = '🐸';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 46, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'froggy',
+          title: 'GPU Translate (`translate-x-12 -translate-y-6`)',
+          desc: 'Shift the Bot 3rem right (`translate-x-12`) and 1.5rem up (`-translate-y-6`).',
+          hint: 'Use `translate-x-12 -translate-y-6`.',
+          solution: 'translate-x-12 -translate-y-6',
+          defaultInput: '',
+          conditions: [
+            { label: 'Translate X +3rem (`translate-x-12`)', test: (c) => c.includes('translate-x-12') },
+            { label: 'Translate Y -1.5rem (`-translate-y-6`)', test: (c) => c.includes('-translate-y-6') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="',
+          codeAfter: '"><Bot /></div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const wrap = document.createElement('div');
+            wrap.className = cls;
+            wrap.setAttribute('data-target', '1');
+            wrap.setAttribute('data-item', '1');
+            apply(wrap, cls);
+            wrap.innerHTML = SPRITES.bot;
+            root.appendChild(wrap);
+            return root;
+          },
+          guides: () => '<div class="w-full h-full flex items-center justify-center"><div class="translate-x-12 -translate-y-6">' + SPRITES.padBot + '</div></div>'
+        },
+        {
+          id: 47, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'Isometric Skew Banner (`skew-y-6`)',
+          desc: 'Slant the cyber banner vertically using `skew-y-6`.',
+          hint: 'Use `skew-y-6`.',
+          solution: 'skew-y-6',
+          defaultInput: '',
+          conditions: [
+            { label: 'Apply vertical skew (`skew-y-6`)', test: (c) => c.includes('skew-y-6') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-52 h-24 rounded-2xl bg-amber-500 text-slate-950 font-extrabold ',
+          codeAfter: '">CYBER TILT</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const box = document.createElement('div');
+            box.className = 'w-52 h-24 rounded-2xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center ' + cls;
+            box.setAttribute('data-target', '1');
+            box.setAttribute('data-item', '1');
+            apply(box, 'rounded-2xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center ' + cls);
+            box.textContent = 'CYBER TILT';
+            root.appendChild(box);
+            return root;
+          }
+        },
+        {
+          id: 48, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'List Hairline Dividers (`divide-y`)',
+          desc: 'Add clean horizontal dividers between the stacked list items using `divide-y`.',
+          hint: 'Use `divide-y`.',
+          solution: 'divide-y',
+          defaultInput: '',
+          conditions: [
+            { label: 'Add vertical list dividers (`divide-y`)', test: (c) => c.includes('divide-y') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <ul class="w-56 bg-slate-800 rounded-2xl border border-slate-700 ',
+          codeAfter: '">\n    <li class="p-3">1. Flexbox</li>\n    <li class="p-3">2. Grid</li>\n    <li class="p-3">3. Transforms</li>\n  </ul>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const ul = document.createElement('ul');
+            ul.className = 'w-56 bg-slate-800 rounded-2xl border border-slate-700 text-xs font-semibold text-slate-200 ' + cls;
+            ul.setAttribute('data-target', '1');
+            ul.setAttribute('data-item', '1');
+            ul.innerHTML = '<li class="p-3">1. Flexbox Mastery</li><li class="p-3">2. Grid Architecture</li><li class="p-3">3. Pro Transforms</li>';
+            apply(ul, 'bg-slate-800 rounded-2xl border border-slate-700 ' + cls);
+            root.appendChild(ul);
+            return root;
+          }
+        },
+        {
+          id: 49, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'Overflow Clipping Mask (`overflow-hidden`)',
+          desc: 'Clip the diagonal corner ribbon cleanly inside the rounded card using `overflow-hidden`.',
+          hint: 'Use `overflow-hidden`.',
+          solution: 'overflow-hidden',
+          defaultInput: '',
+          conditions: [
+            { label: 'Clip overflowing child elements (`overflow-hidden`)', test: (c) => c.includes('overflow-hidden') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="relative w-52 h-36 rounded-2xl bg-slate-800 border-2 border-slate-600 ',
+          codeAfter: '">CARD</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const card = document.createElement('div');
+            card.className = 'relative w-52 h-36 rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center font-bold text-slate-300 ' + cls;
+            card.setAttribute('data-target', '1');
+            card.setAttribute('data-item', '1');
+            apply(card, 'relative rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center ' + cls);
+            card.innerHTML = '<span>CARD</span><div style="position:absolute;top:12px;right:-32px;width:128px;background:#34d399;color:#020617;font-size:10px;font-weight:800;text-align:center;padding:2px 0;transform:rotate(45deg);">PRO</div>';
+            root.appendChild(card);
+            return root;
+          }
+        },
+        {
+          id: 50, tier: 5, tierName: 'Tier 5 • Positioning & Transforms', mode: 'battle',
+          title: 'FINAL BOSS: Grandmaster Multi-Condition Trophy',
+          desc: 'Final Challenge! Combine Flexbox centering (`flex items-center justify-center`), pill shape (`rounded-full`), bold uppercase text (`font-extrabold uppercase`), and gold gradient (`bg-gradient-to-r from-amber-400 to-yellow-500 shadow-2xl`) to unlock your official certificate!',
+          hint: 'Use `flex items-center justify-center rounded-full font-extrabold uppercase bg-gradient-to-r from-amber-400 to-yellow-500 shadow-2xl`.',
+          solution: 'flex items-center justify-center rounded-full font-extrabold uppercase bg-gradient-to-r from-amber-400 to-yellow-500 shadow-2xl',
+          defaultInput: 'rounded-lg bg-slate-800',
+          conditions: [
+            { label: 'Center trophy content (`flex items-center justify-center`)', test: (c) => c.includes('flex') && c.includes('items-center') && c.includes('justify-center') },
+            { label: 'Pill shape & bold uppercase (`rounded-full font-extrabold uppercase`)', test: (c) => c.includes('rounded-full') && (c.includes('font-extrabold') || c.includes('font-bold')) && c.includes('uppercase') },
+            { label: 'Gold gradient & shadow (`bg-gradient-to-r from-amber-400 to-yellow-500 shadow-2xl`)', test: (c) => c.includes('bg-gradient-to-r') && c.includes('from-amber-400') && c.includes('to-yellow-500') && c.includes('shadow-2xl') }
+          ],
+          codeBefore: '<div class="w-full h-full flex items-center justify-center">\n  <div class="w-64 h-20 text-slate-950 text-lg ',
+          codeAfter: '">🏆 GRANDMASTER</div>\n</div>',
+          render: (cls, apply) => {
+            const root = document.createElement('div');
+            root.className = 'w-full h-full flex items-center justify-center';
+            const trophy = document.createElement('div');
+            trophy.className = 'w-64 h-20 text-slate-950 text-lg ' + cls;
+            trophy.setAttribute('data-target', '1');
+            trophy.setAttribute('data-item', '1');
+            apply(trophy, 'text-slate-950 text-lg ' + cls);
+            trophy.textContent = '🏆 GRANDMASTER';
+            root.appendChild(trophy);
+            return root;
+          }
+        }
+      ];
+
+      // =========================================================================
+      // 3. STATE MANAGEMENT
+      // =========================================================================
+      const STORAGE_KEY = 'tailwind_froggy_battle_solid_v2';
+      let state = {
+        currentLevelIndex: 0,
+        completedLevels: [],
+        userInputs: {},
+        studentName: 'Alex Rivera',
+        activeChipTab: 'align',
+        xrayEnabled: false,
+        stageView: 'live'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign({}, state, parsed);
+            }
+          }
+        } catch (err) {
+          // Safe fallback if storage is blocked in sandboxed iframe
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      // =========================================================================
+      // 4. UI HELPERS & QUICK-PICK CHIPS
+      // =========================================================================
+      const CHIP_CATEGORIES = {
+        align: ['font-bold', 'font-extrabold', 'text-center', 'uppercase', 'tracking-widest', 'flex', 'items-center', 'justify-center', 'justify-end', 'justify-between', 'flex-col', 'grid', 'grid-cols-3', 'place-items-center'],
+        textcolor: ['text-red-500', 'text-white', 'text-emerald-300', 'text-sky-300', 'text-cyan-300', 'text-amber-300', 'text-slate-950'],
+        bgcolor: ['bg-red-600', 'bg-emerald-500', 'bg-emerald-950', 'bg-sky-500', 'bg-slate-800', 'bg-slate-900', 'bg-amber-500', 'bg-gradient-to-r', 'from-cyan-500', 'to-blue-600', 'from-amber-400', 'to-yellow-500'],
+        spacing: ['p-4', 'p-6', 'p-8', 'px-5', 'py-2', 'px-12', 'py-6', 'm-4', 'm-6', 'mx-auto', 'mt-8', 'ml-10', 'ml-auto', 'space-x-6', '-space-x-4'],
+        border: ['border-2', 'border-4', 'border-l-4', 'border-dashed', 'border-red-500', 'border-emerald-400', 'border-sky-400', 'border-amber-400', 'rounded-xl', 'rounded-2xl', 'rounded-full', 'shadow-2xl']
+      };
+
+      let toastTimeout = null;
+      function showToast(msg, icon) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const iconEl = document.getElementById('toast-icon');
+        if (!toast || !msgEl || !iconEl) return;
+        msgEl.textContent = msg;
+        iconEl.textContent = icon || '✨';
+        toast.classList.remove('translate-y-24', 'opacity-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('translate-y-24', 'opacity-0');
+        }, 3000);
+      }
+
+      function renderChipRow() {
+        const row = document.getElementById('chip-buttons-row');
+        if (!row) return;
+        const chips = CHIP_CATEGORIES[state.activeChipTab] || CHIP_CATEGORIES.align;
+        const currentInput = (document.getElementById('tailwind-input')?.value || '').trim().split(/\s+/);
+
+        row.innerHTML = '';
+        chips.forEach((cls) => {
+          const isActive = currentInput.includes(cls);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = (isActive ? '✓ ' : '+ ') + cls;
+          btn.className = isActive
+            ? 'px-2 py-1 rounded bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold transition'
+            : 'px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition';
+          btn.addEventListener('click', () => toggleClassToken(cls));
+          row.appendChild(btn);
+        });
+      }
+
+      function toggleClassToken(token) {
+        const inp = document.getElementById('tailwind-input');
+        if (!inp) return;
+        let parts = inp.value.trim().split(/\s+/).filter(Boolean);
+        if (parts.includes(token)) {
+          parts = parts.filter((p) => p !== token);
+        } else {
+          parts.push(token);
+        }
+        inp.value = parts.join(' ');
+        handleCodeChange(inp.value);
+        inp.focus();
+      }
+
+      function updateHeaderStats() {
+        const doneCount = state.completedLevels.length;
+        const xp = doneCount * 100;
+        const lvl = LEVELS[state.currentLevelIndex];
+
+        const xpEl = document.getElementById('xp-display');
+        const doneEl = document.getElementById('completed-count');
+        const certCountEl = document.getElementById('cert-btn-count');
+        const barEl = document.getElementById('overall-progress-bar');
+        const badgeEl = document.getElementById('nav-level-badge');
+        const titleEl = document.getElementById('nav-level-title');
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+
+        if (xpEl) xpEl.textContent = String(xp);
+        if (doneEl) doneEl.textContent = String(doneCount);
+        if (certCountEl) certCountEl.textContent = String(doneCount);
+        if (barEl) barEl.style.width = Math.max(2, (doneCount / LEVELS.length) * 100) + '%';
+        if (badgeEl) badgeEl.textContent = 'LVL ' + lvl.id + '/50';
+        if (titleEl) titleEl.textContent = lvl.title;
+        if (prevBtn) prevBtn.disabled = state.currentLevelIndex === 0;
+        if (nextBtn) nextBtn.disabled = state.currentLevelIndex === LEVELS.length - 1;
+      }
+
+      function setStageView(view) {
+        state.stageView = view;
+        const arena = document.getElementById('arena-wrapper');
+        const targetCard = document.getElementById('target-reference-card');
+        const liveBtn = document.getElementById('view-live-btn');
+        const compBtn = document.getElementById('view-compare-btn');
+        if (!arena || !targetCard || !liveBtn || !compBtn) return;
+
+        if (view === 'compare') {
+          arena.className = 'flex-1 min-h-[380px] grid grid-cols-1 md:grid-cols-2 gap-4';
+          targetCard.classList.remove('hidden');
+          compBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-white';
+          liveBtn.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white';
+        } else {
+          arena.className = 'flex-1 min-h-[380px] grid grid-cols-1 gap-4';
+          targetCard.classList.add('hidden');
+          liveBtn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-white';
+          compBtn.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white';
+        }
+      }
+
+      function updateXrayReadout() {
+        const bar = document.getElementById('xray-readout-bar');
+        const userStage = document.getElementById('user-stage');
+        if (!bar || !userStage) return;
+
+        if (!state.xrayEnabled) {
+          bar.classList.add('hidden');
+          userStage.classList.remove('xray-active');
+          return;
+        }
+
+        bar.classList.remove('hidden');
+        userStage.classList.add('xray-active');
+        const targetEl = userStage.querySelector('[data-target]') || userStage.firstElementChild;
+        if (!targetEl) return;
+
+        const cs = window.getComputedStyle(targetEl);
+        document.getElementById('xray-padding').textContent = cs.padding;
+        document.getElementById('xray-margin').textContent = cs.margin;
+        document.getElementById('xray-border').textContent = cs.borderWidth + ' ' + cs.borderStyle;
+        document.getElementById('xray-bg').textContent = cs.backgroundColor;
+        document.getElementById('xray-color').textContent = cs.color;
+      }
+
+      // =========================================================================
+      // 5. LEVEL LOADING & LIVE CONDITION EVALUATION
+      // =========================================================================
+      function loadLevel(idx) {
+        state.currentLevelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        const lvl = LEVELS[state.currentLevelIndex];
+        const isDone = state.completedLevels.includes(lvl.id);
+
+        document.getElementById('tier-badge').textContent = lvl.tierName;
+        document.getElementById('scenario-title').textContent = lvl.id + '. ' + lvl.title;
+        document.getElementById('scenario-desc').textContent = lvl.desc;
+        document.getElementById('hint-text').textContent = lvl.hint;
+        document.getElementById('hint-box').classList.add('hidden');
+        document.getElementById('hint-btn-label').textContent = 'Show Hint';
+
+        const statusBadge = document.getElementById('status-badge');
+        if (isDone) {
+          statusBadge.textContent = '✓ Cleared';
+          statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          statusBadge.textContent = 'In Progress';
+          statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
+        }
+
+        // Stage Mode
+        const stageViewport = document.getElementById('stage-viewport');
+        const targetViewport = document.getElementById('target-viewport');
+        const modeBadge = document.getElementById('stage-mode-badge');
+        if (lvl.mode === 'battle') {
+          stageViewport.className = 'relative flex-1 w-full min-h-[320px] rounded-xl border-2 border-slate-700/80 battle-bg overflow-hidden';
+          targetViewport.className = 'relative flex-1 w-full min-h-[320px] rounded-xl border-2 border-amber-500/30 battle-bg overflow-hidden pointer-events-none';
+          modeBadge.textContent = '⚔️ Multi-Condition & Visual Match';
+          modeBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold';
+          setStageView('compare');
+        } else {
+          stageViewport.className = 'relative flex-1 w-full min-h-[320px] rounded-xl border-2 border-slate-700/80 pond-bg overflow-hidden';
+          targetViewport.className = 'relative flex-1 w-full min-h-[320px] rounded-xl border-2 border-amber-500/30 pond-bg overflow-hidden pointer-events-none';
+          modeBadge.textContent = '🐸 Interactive Pond';
+          modeBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold';
+          setStageView('live');
+        }
+
+        // Build Code Input cleanly using DOM APIs (zero HTML injection bugs)
+        const savedVal = state.userInputs[lvl.id] !== undefined ? state.userInputs[lvl.id] : lvl.defaultInput;
+        const editorBox = document.getElementById('code-editor-container');
+        editorBox.innerHTML = '';
+
+        const pre = document.createElement('pre');
+        pre.className = 'text-slate-400 whitespace-pre-wrap break-words leading-relaxed';
+
+        const beforeNode = document.createTextNode(lvl.codeBefore);
+        const input = document.createElement('input');
+        input.id = 'tailwind-input';
+        input.type = 'text';
+        input.value = savedVal;
+        input.spellcheck = false;
+        input.autocomplete = 'off';
+        input.placeholder = 'type tailwind classes...';
+        input.className = 'code-input inline-block my-1 px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-bold border-2 border-cyan-500/70 focus:border-emerald-400 focus:outline-none w-full sm:w-80';
+        input.addEventListener('input', (e) => handleCodeChange(e.target.value));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && state.completedLevels.includes(lvl.id)) {
+            e.preventDefault();
+            if (state.currentLevelIndex < LEVELS.length - 1) {
+              loadLevel(state.currentLevelIndex + 1);
+            } else {
+              openCertificateModal();
+            }
+          }
+        });
+
+        const afterNode = document.createTextNode(lvl.codeAfter);
+        pre.appendChild(beforeNode);
+        pre.appendChild(input);
+        pre.appendChild(afterNode);
+        editorBox.appendChild(pre);
+
+        // Guides & Target Reference Render
+        const guidesLayer = document.getElementById('target-guides-layer');
+        guidesLayer.innerHTML = lvl.guides ? lvl.guides() : '';
+
+        const targetStage = document.getElementById('target-render-stage');
+        targetStage.innerHTML = '';
+        targetStage.appendChild(lvl.render(lvl.solution, applyTailwindFallbackStyles));
+
+        handleCodeChange(savedVal, false);
+        updateHeaderStats();
+        saveState();
+      }
+
+      function handleCodeChange(rawVal, celebrate) {
+        if (celebrate === undefined) celebrate = true;
+        const lvl = LEVELS[state.currentLevelIndex];
+        state.userInputs[lvl.id] = rawVal;
+        saveState();
+
+        // Render User Stage
+        const userStage = document.getElementById('user-stage');
+        userStage.innerHTML = '';
+        userStage.appendChild(lvl.render(rawVal, applyTailwindFallbackStyles));
+
+        // Update Quick-Pick Chips & X-Ray
+        renderChipRow();
+        updateXrayReadout();
+
+        // Evaluate Mission Conditions Checklist
+        const tokens = rawVal.trim().split(/\s+/).filter(Boolean);
+        const condList = document.getElementById('conditions-list');
+        const condCounter = document.getElementById('conditions-counter');
+        condList.innerHTML = '';
+
+        let metCount = 0;
+        lvl.conditions.forEach((cond) => {
+          const passed = cond.test(tokens);
+          if (passed) metCount++;
+          const li = document.createElement('li');
+          li.className = passed
+            ? 'flex items-center gap-2 text-emerald-300 font-semibold'
+            : 'flex items-center gap-2 text-slate-400';
+          li.innerHTML = '<span>' + (passed ? '✅' : '⬜') + '</span><span>' + cond.label + '</span>';
+          condList.appendChild(li);
+        });
+
+        condCounter.textContent = metCount + '/' + lvl.conditions.length + ' Met';
+
+        const allConditionsMet = metCount === lvl.conditions.length;
+        const matchMeter = document.getElementById('match-meter');
+        const feedback = document.getElementById('validation-feedback');
+        const nextCta = document.getElementById('btn-next-level-cta');
+
+        if (allConditionsMet) {
+          matchMeter.textContent = '100% MATCH ✓';
+          matchMeter.className = 'text-xs font-mono font-extrabold text-emerald-400';
+          feedback.innerHTML = '<span class="text-emerald-400 font-bold">🎉 All conditions met! (+100 XP)</span>';
+          nextCta.classList.remove('hidden');
+
+          if (!state.completedLevels.includes(lvl.id)) {
+            state.completedLevels.push(lvl.id);
+            saveState();
+            updateHeaderStats();
+
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.textContent = '✓ Cleared';
+            statusBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+            if (celebrate) {
+              if (state.completedLevels.length === LEVELS.length) {
+                showToast('🏆 ALL 50 SCENARIOS COMPLETE! Opening Certificate...', '🎓');
+                setTimeout(openCertificateModal, 900);
+              } else {
+                showToast('Level ' + lvl.id + ' Cleared! +100 XP', '🐸');
+              }
+            }
+          }
+        } else {
+          matchMeter.textContent = metCount + '/' + lvl.conditions.length + ' Conditions';
+          matchMeter.className = 'text-xs font-mono font-bold text-amber-400';
+          feedback.textContent = 'Complete all conditions above to clear this scenario.';
+          nextCta.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 6. LEVEL MODAL (50 LEVELS)
+      // =========================================================================
+      function renderLevelModal() {
+        const body = document.getElementById('level-modal-body');
+        body.innerHTML = '';
+
+        const tiers = [
+          { num: 1, title: 'Tier 1: Flexbox & Alignment (Levels 1–10)' },
+          { num: 2, title: 'Tier 2: CSS Grid Architecture (Levels 11–20)' },
+          { num: 3, title: 'Tier 3: Spacing, Margin & Borders (Levels 21–30)' },
+          { num: 4, title: 'Tier 4: Multi-Condition & Visual Styling (Levels 31–40)' },
+          { num: 5, title: 'Tier 5: Positioning & Transforms (Levels 41–50)' }
+        ];
+
+        tiers.forEach((t) => {
+          const section = document.createElement('div');
+          const tierLevels = LEVELS.filter((l) => l.tier === t.num);
+          const doneInTier = tierLevels.filter((l) => state.completedLevels.includes(l.id)).length;
+
+          const header = document.createElement('h4');
+          header.className = 'text-sm font-extrabold text-slate-200 mb-2.5 flex items-center justify-between';
+          header.innerHTML = '<span>' + t.title + '</span><span class="text-xs font-mono text-slate-400">' + doneInTier + '/10</span>';
+          section.appendChild(header);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-2 sm:grid-cols-5 gap-2';
+
+          tierLevels.forEach((lvl) => {
+            const globalIdx = LEVELS.findIndex((item) => item.id === lvl.id);
+            const done = state.completedLevels.includes(lvl.id);
+            const active = globalIdx === state.currentLevelIndex;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = active
+              ? 'p-2.5 rounded-xl border bg-cyan-500/20 border-cyan-400 text-white text-left flex flex-col gap-1'
+              : done
+                ? 'p-2.5 rounded-xl border bg-emerald-500/15 border-emerald-500/40 text-emerald-200 text-left flex flex-col gap-1'
+                : 'p-2.5 rounded-xl border bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-300 text-left flex flex-col gap-1';
+
+            btn.innerHTML =
+              '<div class="flex items-center justify-between w-full font-mono text-xs font-bold"><span>#' + lvl.id + '</span><span>' + (done ? '✅' : (lvl.mode === 'battle' ? '⚔️' : '🐸')) + '</span></div>' +
+              '<div class="text-xs font-semibold truncate w-full">' + lvl.title + '</div>';
+
+            btn.addEventListener('click', () => {
+              loadLevel(globalIdx);
+              document.getElementById('level-modal').classList.add('hidden');
+            });
+            grid.appendChild(btn);
+          });
+
+          section.appendChild(grid);
+          body.appendChild(section);
+        });
+      }
+
+      // =========================================================================
+      // 7. COMPLETION CERTIFICATE GENERATOR (SIGNED BY LECTURER: TIN HTOO ZAW)
+      // =========================================================================
+      function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+      }
+
+      function renderCertificateCanvas() {
+        const canvas = document.getElementById('certificate-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        // Background
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#060a12');
+        bgGrad.addColorStop(0.5, '#0f172a');
+        bgGrad.addColorStop(1, '#080d18');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Gold Double Frame
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(36, 36, W - 72, H - 72);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(54, 54, W - 108, H - 108);
+
+        // Header Badge
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        roundRect(ctx, W / 2 - 230, 90, 460, 42, 21, true, false);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, W / 2 - 230, 90, 460, 42, 21, false, true);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TAILWIND FROGGY BATTLE • OFFICIAL CREDENTIAL', W / 2, 117);
+
+        // Title
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 54px Inter, sans-serif';
+        ctx.fillText('CERTIFICATE OF COMPLETION', W / 2, 205);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 20px Inter, sans-serif';
+        ctx.fillText('TAILWIND CSS MASTERY & INTERACTIVE UI ARCHITECTURE', W / 2, 244);
+
+        // Recipient
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 22px Inter, sans-serif';
+        ctx.fillText('This certificate is proudly presented to', W / 2, 325);
+
+        const recipient = (state.studentName || 'Alex Rivera').trim();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 62px Inter, sans-serif';
+        ctx.fillText(recipient, W / 2, 408);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 340, 430);
+        ctx.lineTo(W / 2 + 340, 430);
+        ctx.stroke();
+
+        // Achievement Summary
+        const doneCount = state.completedLevels.length;
+        const xp = doneCount * 100;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '400 21px Inter, sans-serif';
+        ctx.fillText(
+          'For successfully completing ' + doneCount + ' of 50 interactive scenario-based challenges (' + xp.toLocaleString() + ' XP)',
+          W / 2,
+          488
+        );
+        ctx.fillText(
+          'mastering Flexbox, CSS Grid, Spacing & Box Model, Multi-Condition Styling, and Transforms.',
+          W / 2,
+          522
+        );
+
+        // Skill Badges
+        const skills = ['Flexbox', 'CSS Grid', 'Box Model', 'Multi-Condition UI', 'Transforms'];
+        const pillW = 200;
+        const pillGap = 16;
+        let sx = (W - (skills.length * pillW + (skills.length - 1) * pillGap)) / 2;
+        skills.forEach((sk) => {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+          roundRect(ctx, sx, 565, pillW, 38, 19, true, false);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+          ctx.lineWidth = 1.2;
+          roundRect(ctx, sx, 565, pillW, 38, 19, false, true);
+          ctx.fillStyle = '#6ee7b7';
+          ctx.font = '600 15px Inter, sans-serif';
+          ctx.fillText('✓ ' + sk, sx + pillW / 2, 589);
+          sx += pillW + pillGap;
+        });
+
+        // Bottom Signature & Seal Row
+        const bottomY = 795;
+        const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const certId = 'TFB-' + new Date().getFullYear() + '-' + String(doneCount).padStart(2, '0') + '50-THZ';
+
+        // Left: Date
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 21px Inter, sans-serif';
+        ctx.fillText(dateStr, 290, bottomY - 14);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(150, bottomY);
+        ctx.lineTo(430, bottomY);
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillText('DATE OF COMPLETION', 290, bottomY + 26);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 13px JetBrains Mono, monospace';
+        ctx.fillText('ID: ' + certId, 290, bottomY + 48);
+
+        // Center: Gold Seal
+        const sealX = W / 2;
+        const sealY = bottomY - 10;
+        ctx.beginPath();
+        ctx.arc(sealX, sealY, 66, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sealX, sealY, 55, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sealX, sealY, 49, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillText('VERIFIED', sealX, sealY - 12);
+        ctx.fillStyle = '#34d399';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillText(doneCount + ' / 50', sealX, sealY + 10);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillText('SCENARIOS', sealX, sealY + 28);
+
+        // Right: Lecturer Tin Htoo Zaw Signature
+        const sigX = W - 290;
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '400 48px "Great Vibes", cursive';
+        ctx.fillText('Tin Htoo Zaw', sigX, bottomY - 16);
+
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sigX - 155, bottomY);
+        ctx.lineTo(sigX + 155, bottomY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillText('Lecturer: Tin Htoo Zaw', sigX, bottomY + 28);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillText('INSTRUCTOR • TAILWIND CSS MASTERY', sigX, bottomY + 50);
+      }
+
+      function openCertificateModal() {
+        const modal = document.getElementById('cert-modal');
+        modal.classList.remove('hidden');
+        document.getElementById('student-name-input').value = state.studentName || 'Alex Rivera';
+
+        const count = state.completedLevels.length;
+        document.getElementById('cert-progress-inline').textContent = count + '/50';
+        const banner = document.getElementById('cert-status-banner');
+        const quickBtn = document.getElementById('cert-quick-unlock-btn');
+
+        if (count >= 50) {
+          banner.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2 text-xs';
+          document.getElementById('cert-status-text').innerHTML = '<span class="text-emerald-300 font-bold">🏆 50/50 Scenarios Verified! Official certificate signed by Lecturer Tin Htoo Zaw is ready.</span>';
+          quickBtn.classList.add('hidden');
+        } else {
+          banner.className = 'p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs';
+          document.getElementById('cert-status-text').innerHTML = '<span class="text-amber-200">Progress: <strong>' + count + '/50</strong> scenarios completed. Enter your name or unlock full 50/50 status!</span>';
+          quickBtn.classList.remove('hidden');
+        }
+
+        renderCertificateCanvas();
+      }
+
+      // =========================================================================
+      // 8. INITIALIZATION & EVENT WIRING ON DOMContentLoaded
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+
+        // Navigation Buttons
+        document.getElementById('btn-prev').addEventListener('click', () => {
+          if (state.currentLevelIndex > 0) loadLevel(state.currentLevelIndex - 1);
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+          if (state.currentLevelIndex < LEVELS.length - 1) loadLevel(state.currentLevelIndex + 1);
+        });
+
+        document.getElementById('btn-next-level-cta').addEventListener('click', () => {
+          if (state.currentLevelIndex < LEVELS.length - 1) {
+            loadLevel(state.currentLevelIndex + 1);
+          } else {
+            openCertificateModal();
+          }
+        });
+
+        // Level Modal
+        document.getElementById('btn-open-levels').addEventListener('click', () => {
+          renderLevelModal();
+          document.getElementById('level-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-levels').addEventListener('click', () => {
+          document.getElementById('level-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-demo-unlock').addEventListener('click', () => {
+          state.completedLevels = LEVELS.map((l) => l.id);
+          saveState();
+          updateHeaderStats();
+          renderLevelModal();
+          showToast('All 50 Scenarios Unlocked! Certificate Ready 🎓', '🏆');
+        });
+
+        // Hint, Auto-Solve, Reset
+        document.getElementById('btn-toggle-hint').addEventListener('click', () => {
+          const box = document.getElementById('hint-box');
+          const hidden = box.classList.contains('hidden');
+          box.classList.toggle('hidden');
+          document.getElementById('hint-btn-label').textContent = hidden ? 'Hide Hint' : 'Show Hint';
+        });
+
+        document.getElementById('btn-auto-solve').addEventListener('click', () => {
+          const lvl = LEVELS[state.currentLevelIndex];
+          const inp = document.getElementById('tailwind-input');
+          if (inp) {
+            inp.value = lvl.solution;
+            handleCodeChange(lvl.solution, true);
+          }
+        });
+
+        document.getElementById('btn-reset-level').addEventListener('click', () => {
+          const lvl = LEVELS[state.currentLevelIndex];
+          state.userInputs[lvl.id] = lvl.defaultInput;
+          saveState();
+          loadLevel(state.currentLevelIndex);
+          showToast('Scenario reset', '↺');
+        });
+
+        // Chip Tabs
+        document.querySelectorAll('.chip-tab').forEach((tabBtn) => {
+          tabBtn.addEventListener('click', () => {
+            state.activeChipTab = tabBtn.getAttribute('data-tab');
+            document.querySelectorAll('.chip-tab').forEach((b) => {
+              b.className = 'chip-tab px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white';
+            });
+            tabBtn.className = 'chip-tab px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+            renderChipRow();
+          });
+        });
+
+        // Stage View & Box X-Ray
+        document.getElementById('view-live-btn').addEventListener('click', () => setStageView('live'));
+        document.getElementById('view-compare-btn').addEventListener('click', () => setStageView('compare'));
+        document.getElementById('btn-xray').addEventListener('click', () => {
+          state.xrayEnabled = !state.xrayEnabled;
+          document.getElementById('btn-xray').textContent = '📐 Box X-Ray: ' + (state.xrayEnabled ? 'ON' : 'OFF');
+          updateXrayReadout();
+        });
+
+        // Certificate Modal & Actions
+        document.getElementById('btn-open-cert').addEventListener('click', openCertificateModal);
+        document.getElementById('btn-close-cert').addEventListener('click', () => {
+          document.getElementById('cert-modal').classList.add('hidden');
+        });
+
+        document.getElementById('cert-quick-unlock-btn').addEventListener('click', () => {
+          state.completedLevels = LEVELS.map((l) => l.id);
+          saveState();
+          updateHeaderStats();
+          openCertificateModal();
+          showToast('50/50 Status Unlocked!', '🏆');
+        });
+
+        document.getElementById('student-name-input').addEventListener('input', (e) => {
+          state.studentName = e.target.value.trim() || 'Alex Rivera';
+          saveState();
+          renderCertificateCanvas();
+        });
+
+        document.getElementById('btn-download-png').addEventListener('click', () => {
+          renderCertificateCanvas();
+          const canvas = document.getElementById('certificate-canvas');
+          const link = document.createElement('a');
+          const safeName = (state.studentName || 'Student').replace(/[^a-z0-9]/gi, '_');
+          link.download = 'Tailwind_CSS_Certificate_' + safeName + '_TinHtooZaw.png';
+          link.href = canvas.toDataURL('image/png', 1.0);
+          link.click();
+          showToast('Certificate downloaded as PNG!', '⬇');
+        });
+
+        document.getElementById('btn-print-cert').addEventListener('click', () => {
+          renderCertificateCanvas();
+          const dataUrl = document.getElementById('certificate-canvas').toDataURL('image/png');
+          const win = window.open('', '_blank');
+          if (win) {
+            win.document.write('<html><body style="margin:0;display:flex;align-items:center;justify-content:center;background:#0f172a;min-height:100vh;"><img src="' + dataUrl + '" style="max-width:100%;height:auto;" onload="window.print();" /></body></html>');
+            win.document.close();
+          } else {
+            showToast('Use Download PNG if pop-ups are blocked', 'ℹ️');
+          }
+        });
+
+        function getCredentialText() {
+          return '🎓 ' + (state.studentName || 'I') + ' completed ' + state.completedLevels.length + '/50 interactive Tailwind CSS challenges in Tailwind Froggy Battle under Lecturer Tin Htoo Zaw! #TailwindCSS #WebDev';
+        }
+
+        document.getElementById('btn-copy-cred').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = getCredentialText();
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Credential text copied to clipboard!', '📋');
+        });
+
+        document.getElementById('btn-share-linkedin').addEventListener('click', () => {
+          const url = encodeURIComponent(window.location.href);
+          window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + url, '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('btn-share-x').addEventListener('click', () => {
+          const text = encodeURIComponent(getCredentialText());
+          window.open('https://twitter.com/intent/tweet?text=' + text, '_blank', 'noopener,noreferrer');
+        });
+
+        // Boot Level 1
+        loadLevel(state.currentLevelIndex || 0);
+      });
+    })();
+  </script>
+</body>
+</html>
