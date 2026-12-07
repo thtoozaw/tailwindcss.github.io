@@ -119,7 +119,7 @@
   </header>
 
   <!-- Toast Notification Banner -->
-  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+  <div id="toast-banner" class="hidden fixed bottom-28 right-4 z-50 max-w-sm bg-slate-900 border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
     <span id="toast-icon" class="text-xl">🎉</span>
     <div class="text-xs">
       <p id="toast-title" class="font-bold text-emerald-300">Success!</p>
@@ -756,22 +756,22 @@
         if (shades) shades.classList.add('hidden');
 
         if (mood === 'solved') {
-          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-emerald-400 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          box.className = 'fixed bottom-4 right-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-emerald-400 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
           badge.className = 'text-[10px] font-black uppercase tracking-wider text-emerald-300';
           badge.textContent = '😎 LIKE A BOSS!';
           if (shades) shades.classList.remove('hidden');
         } else if (mood === 'wrong') {
-          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-rose-500 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          box.className = 'fixed bottom-4 right-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-rose-500 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
           badge.className = 'text-[10px] font-black uppercase tracking-wider text-rose-400';
           badge.textContent = '🤡 U MAD BRO?!';
           void avatarBox.offsetWidth;
           avatarBox.classList.add('animate-troll-shake');
         } else if (mood === 'partial') {
-          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-cyan-400/70 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          box.className = 'fixed bottom-4 right-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-cyan-400/70 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
           badge.className = 'text-[10px] font-black uppercase tracking-wider text-cyan-300';
           badge.textContent = '😏 ALMOST THERE...';
         } else {
-          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-slate-700 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          box.className = 'fixed bottom-4 right-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-slate-700 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
           badge.className = 'text-[10px] font-black uppercase tracking-wider text-amber-300';
           badge.textContent = '🤡 TROLL SENSEI';
         }
@@ -2617,17 +2617,21 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = '#94a3b8';
         ctx.font = '600 15px Inter, sans-serif';
-        ctx.fillText('DATE ISSUED', 110, 625);
+        ctx.fillText('DATE ISSUED', 110, 610);
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 20px Inter, sans-serif';
-        ctx.fillText(dateStr, 110, 655);
+        ctx.fillText(dateStr, 110, 638);
+
+        ctx.fillStyle = isGold ? '#fbbf24' : '#38bdf8';
+        ctx.font = '800 16px "JetBrains Mono", monospace';
+        ctx.fillText(`⚡ TOTAL SCORE: ${state.xp.toLocaleString()} XP`, 110, 668);
 
         ctx.fillStyle = '#64748b';
         ctx.font = '500 13px "JetBrains Mono", monospace';
         ctx.fillText(
           `Credential ID: TFB-${isGold ? 'GOLD' : 'STD'}-2026-VERIFIED`,
           110,
-          688
+          694
         );
 
         // Center Official Seal
@@ -2927,7 +2931,7 @@
       });
 
       document.getElementById('btn-copy-share').addEventListener('click', () => {
-        const shareText = `Tailwind Froggy Battle Official Certificate — Recipient: ${state.recipientName} | Verified Tailwind CSS Skills | Lecturer: Mr. Tin Htoo Zaw`;
+        const shareText = `Tailwind Froggy Battle Official Certificate — Recipient: ${state.recipientName} | Total Score: ${state.xp.toLocaleString()} XP | Verified Tailwind CSS Skills | Lecturer: Mr. Tin Htoo Zaw`;
         const temp = document.createElement('textarea');
         temp.value = shareText;
         document.body.appendChild(temp);
