@@ -41,6 +41,14 @@
     .animate-float {
       animation: floatSlow 2.6s ease-in-out infinite;
     }
+    @keyframes trollShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-4px) rotate(-3deg); }
+      75% { transform: translateX(4px) rotate(3deg); }
+    }
+    .animate-troll-shake {
+      animation: trollShake 0.35s ease-in-out 2;
+    }
     .xray-outline * {
       outline: 1px dashed rgba(56, 189, 248, 0.55) !important;
     }
@@ -116,6 +124,53 @@
     <div class="text-xs">
       <p id="toast-title" class="font-bold text-emerald-300">Success!</p>
       <p id="toast-msg" class="text-slate-300 mt-0.5">Challenge completed.</p>
+    </div>
+  </div>
+
+  <!-- Troll Face Reaction Companion Widget -->
+  <div id="troll-companion" class="fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-slate-700 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300">
+    <div id="troll-avatar-box" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0 overflow-hidden">
+      <svg id="troll-face-svg" viewBox="0 0 100 100" class="w-10 h-10">
+        <!-- Classic Troll Face Head Outline -->
+        <path d="M18,42 C16,22 36,12 56,14 C76,16 88,30 85,50 C83,66 74,84 54,87 C36,90 20,78 18,58 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/>
+        <!-- Cheekbones & Wrinkles -->
+        <path d="M24,48 Q34,42 44,47" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M56,47 Q66,42 76,48" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Mischievous Eyes -->
+        <ellipse cx="36" cy="36" rx="7" ry="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="38" cy="36" r="2.2" fill="#0f172a"/>
+        <ellipse cx="64" cy="36" rx="7" ry="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="66" cy="36" r="2.2" fill="#0f172a"/>
+        <!-- Eyebrows -->
+        <path d="M26,28 Q36,23 45,30" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M55,30 Q64,23 74,28" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        <!-- Nose -->
+        <path d="M49,38 L46,51 L54,51" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Giant Troll Grin -->
+        <path d="M24,57 Q50,76 78,56 Q72,79 50,80 Q28,79 24,57 Z" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M28,63 Q50,73 74,62" fill="none" stroke="#0f172a" stroke-width="2"/>
+        <line x1="37" y1="60" x2="37" y2="74" stroke="#0f172a" stroke-width="1.8"/>
+        <line x1="46" y1="62" x2="46" y2="77" stroke="#0f172a" stroke-width="1.8"/>
+        <line x1="55" y1="62" x2="55" y2="77" stroke="#0f172a" stroke-width="1.8"/>
+        <line x1="64" y1="60" x2="64" y2="74" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Deal With It Shades (Shown when solved) -->
+        <g id="troll-shades" class="hidden">
+          <rect x="24" y="30" width="22" height="10" rx="2" fill="#020617"/>
+          <rect x="54" y="30" width="22" height="10" rx="2" fill="#020617"/>
+          <line x1="46" y1="33" x2="54" y2="33" stroke="#020617" stroke-width="3"/>
+          <line x1="27" y1="33" x2="32" y2="37" stroke="#38bdf8" stroke-width="1.5"/>
+          <line x1="57" y1="33" x2="62" y2="37" stroke="#38bdf8" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-1">
+        <span id="troll-mood-badge" class="text-[10px] font-black uppercase tracking-wider text-amber-300">🤡 TROLL SENSEI</span>
+        <button id="btn-troll-quip" type="button" class="text-[11px] text-slate-400 hover:text-white px-1" title="New Troll Quip">🎲</button>
+      </div>
+      <p id="troll-speech" class="text-[11px] text-slate-200 leading-snug mt-0.5">
+        Type some Tailwind classes... let's see if you break the layout!
+      </p>
     </div>
   </div>
 
@@ -348,16 +403,29 @@
         </div>
 
         <!-- Live Component Architecture Checklist -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex-1">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
-              ✅ Component Architecture Checklist
-            </span>
-            <span id="fb-checklist-counter" class="text-xs font-mono font-bold text-slate-400">0/0 Verified</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex-1 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+                ✅ Component Architecture Checklist
+              </span>
+              <span id="fb-checklist-counter" class="text-xs font-mono font-bold text-slate-400">0/0 Verified</span>
+            </div>
+            <ul id="fb-checklist" class="space-y-2 text-xs">
+              <!-- Dynamic condition rows -->
+            </ul>
           </div>
-          <ul id="fb-checklist" class="space-y-2 text-xs">
-            <!-- Dynamic condition rows -->
-          </ul>
+
+          <!-- Boss Victory / Submit Action Box -->
+          <div id="fb-victory-banner" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/50 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <p class="font-extrabold text-emerald-300">✅ All Criteria Verified!</p>
+              <p id="fb-victory-subtext" class="text-[11px] text-emerald-100/80">Submit to lock in your progress and advance.</p>
+            </div>
+            <button id="btn-fb-checklist-submit" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-extrabold text-xs shadow-lg transition">
+              Submit & Next Boss →
+            </button>
+          </div>
         </div>
 
       </div>
@@ -371,6 +439,8 @@
             <span id="fb-status-pill" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">
               ⚔️ Boss Active
             </span>
+            <span id="fb-score-meter" class="text-xs font-mono font-bold text-slate-400">0% Complete</span>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-fb-guide" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-300 transition">
               📖 Final Boss Guide
@@ -379,7 +449,7 @@
               📐 Wireframe Blueprint: OFF
             </button>
             <button id="btn-fb-next-boss" type="button" class="hidden px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs shadow-lg transition">
-              Next Boss →
+              Submit & Next Boss →
             </button>
           </div>
         </div>
@@ -626,6 +696,88 @@
         window.__toastTimer = setTimeout(() => {
           toast.classList.add('hidden');
         }, 3200);
+      }
+
+      // -----------------------------------------------------------------------
+      // 1B. TROLL FACE REACTION COMPANION ENGINE
+      // -----------------------------------------------------------------------
+      const TROLL_QUIPS = {
+        idle: [
+          'Type some Tailwind classes... let’s see if you break the layout!',
+          'Problem, CSS? Just add flex and pray!',
+          'Waiting for your utility classes... no pressure, bro.'
+        ],
+        wrong: [
+          'U MAD BRO?! That class does NOT exist in Tailwind!',
+          'Bro invented a brand new CSS property 💀 Check your spelling!',
+          '404 Style Not Found! Did you mean flex or justify-center?'
+        ],
+        partial: [
+          'Ooh, half-right! Keep going, almost there...',
+          'Not bad, not bad... still missing a few conditions though!',
+          'Getting warmer! Check the remaining checklist items.'
+        ],
+        solved: [
+          'LIKE A BOSS! Cleanest Tailwind utilities in town 😎',
+          'Nailed it! Mr. Tin Htoo Zaw would be proud!',
+          'FLAWLESS VICTORY! Zero CSS bugs detected!'
+        ]
+      };
+
+      let lastTrollMood = 'idle';
+
+      function hasUnknownToken(rawStr) {
+        const tokens = (rawStr || '').trim().split(/\s+/).filter(Boolean);
+        const validPrefixes = [
+          'flex', 'inline-flex', 'grid', 'block', 'hidden', 'justify-', 'items-', 'self-', 'place-items-', 'order-',
+          'grid-cols-', 'grid-rows-', 'col-span-', 'row-span-', 'grid-flow-', 'gap-', 'space-x-', 'space-y-',
+          'w-', 'h-', 'min-h-', 'max-w-', 'aspect-', 'p-', 'px-', 'py-', 'pt-', 'pb-', 'pl-', 'pr-',
+          'm-', 'mx-', 'my-', 'mt-', 'mb-', 'ml-', 'mr-', 'bg-', 'text-', 'font-', 'italic', 'uppercase',
+          'tracking-', 'border', 'rounded', 'shadow-', 'opacity-', 'relative', 'absolute', 'inset-',
+          'top-', 'right-', 'bottom-', 'left-', '-top-', '-right-', 'z-', 'rotate-', 'scale-', 'translate-',
+          '-translate-', 'skew-', 'overflow-'
+        ];
+        return tokens.some(t => {
+          const clean = t.replace(/^(sm:|md:|lg:|xl:|hover:|focus:)/, '');
+          return !validPrefixes.some(pref => clean === pref || clean.startsWith(pref));
+        });
+      }
+
+      function updateTrollCompanion(mood, customMsg = '') {
+        lastTrollMood = mood;
+        const box = document.getElementById('troll-companion');
+        const badge = document.getElementById('troll-mood-badge');
+        const speech = document.getElementById('troll-speech');
+        const shades = document.getElementById('troll-shades');
+        const avatarBox = document.getElementById('troll-avatar-box');
+        if (!box || !badge || !speech) return;
+
+        avatarBox.classList.remove('animate-troll-shake');
+        if (shades) shades.classList.add('hidden');
+
+        if (mood === 'solved') {
+          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-emerald-400 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider text-emerald-300';
+          badge.textContent = '😎 LIKE A BOSS!';
+          if (shades) shades.classList.remove('hidden');
+        } else if (mood === 'wrong') {
+          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-rose-500 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider text-rose-400';
+          badge.textContent = '🤡 U MAD BRO?!';
+          void avatarBox.offsetWidth;
+          avatarBox.classList.add('animate-troll-shake');
+        } else if (mood === 'partial') {
+          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-cyan-400/70 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider text-cyan-300';
+          badge.textContent = '😏 ALMOST THERE...';
+        } else {
+          box.className = 'fixed bottom-4 left-4 z-40 max-w-[285px] bg-slate-900/95 backdrop-blur border-2 border-slate-700 rounded-2xl p-3 shadow-2xl flex items-center gap-3 transition-all duration-300';
+          badge.className = 'text-[10px] font-black uppercase tracking-wider text-amber-300';
+          badge.textContent = '🤡 TROLL SENSEI';
+        }
+
+        const pool = TROLL_QUIPS[mood] || TROLL_QUIPS.idle;
+        speech.textContent = customMsg || pool[Math.floor(Math.random() * pool.length)];
       }
 
       // -----------------------------------------------------------------------
@@ -2078,10 +2230,17 @@
               showToast(`Level ${lvl.id} Cleared! +100 XP`, lvl.title, '🐸');
             }
           }
+          if (!silent) updateTrollCompanion('solved');
         } else {
           statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30';
           statusBadge.textContent = '⏳ In Progress';
           advanceBtn.classList.add('hidden');
+          if (!silent) {
+            if (!raw) updateTrollCompanion('idle');
+            else if (hasUnknownToken(raw)) updateTrollCompanion('wrong');
+            else if (metCount > 0) updateTrollCompanion('partial');
+            else updateTrollCompanion('wrong', 'Hmm... those classes didn’t trigger any mission condition yet!');
+          }
         }
       }
 
@@ -2211,33 +2370,78 @@
         const total = boss.conditions.length;
         const pct = Math.round((passed / total) * 100);
         document.getElementById('fb-checklist-counter').textContent = `${passed}/${total} Verified`;
-        document.getElementById('fb-score-meter').textContent = `${pct}% Complete`;
+        const scoreMeterEl = document.getElementById('fb-score-meter');
+        if (scoreMeterEl) scoreMeterEl.textContent = `${pct}% Complete`;
 
         const pill = document.getElementById('fb-status-pill');
         const nextBossBtn = document.getElementById('btn-fb-next-boss');
+        const victoryBanner = document.getElementById('fb-victory-banner');
+        const victorySubtext = document.getElementById('fb-victory-subtext');
+        const checklistSubmitBtn = document.getElementById('btn-fb-checklist-submit');
+        const allSlotText = Object.values(cleanSlots).join(' ').trim();
 
         if (passed === total) {
-          pill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold';
-          pill.textContent = '🏆 Boss Defeated!';
-          nextBossBtn.classList.remove('hidden');
-          nextBossBtn.textContent = state.currentBossIndex < FINAL_BOSSES.length - 1
-            ? 'Next Boss →'
-            : '🏆 Claim Master Certificate';
-
-          if (!state.completedBosses.includes(boss.id)) {
+          const isAlreadyCounted = state.completedBosses.includes(boss.id);
+          if (!isAlreadyCounted) {
             state.completedBosses.push(boss.id);
             state.xp += 500;
             saveState();
             updateGlobalHUD();
+            // Refresh boss tabs so checkmark & count update immediately
+            const tabsEl = document.getElementById('fb-boss-tabs');
+            if (tabsEl) {
+              tabsEl.querySelectorAll('.fb-tab-btn').forEach((btn, idx) => {
+                const b = FINAL_BOSSES[idx];
+                const isCurrent = idx === state.currentBossIndex;
+                const isCleared = state.completedBosses.includes(b.id);
+                btn.className = `fb-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                  isCurrent
+                    ? 'bg-rose-600 text-white shadow'
+                    : isCleared
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`;
+                btn.textContent = `${isCleared ? '✓ ' : ''}${b.tabLabel}`;
+              });
+            }
             if (!silent) {
               playChime(783.99);
-              showToast('Final Boss Defeated! +500 XP', boss.title, '⚔️');
+              showToast(`Final Boss (${state.completedBosses.length}/${FINAL_BOSSES.length}) Submitted! +500 XP`, boss.title, '⚔️');
             }
           }
+
+          const hasMoreBosses = state.currentBossIndex < FINAL_BOSSES.length - 1;
+          const actionLabel = hasMoreBosses ? 'Submit & Next Boss →' : '👑 Submit & Claim Gold Certificate';
+
+          pill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold';
+          pill.textContent = `🏆 Boss Cleared (${state.completedBosses.length}/${FINAL_BOSSES.length})`;
+
+          if (nextBossBtn) {
+            nextBossBtn.classList.remove('hidden');
+            nextBossBtn.textContent = actionLabel;
+          }
+          if (victoryBanner) {
+            victoryBanner.classList.remove('hidden');
+          }
+          if (victorySubtext) {
+            victorySubtext.textContent = `Recorded (${state.completedBosses.length}/${FINAL_BOSSES.length} Extra Bosses Completed) • +500 XP awarded.`;
+          }
+          if (checklistSubmitBtn) {
+            checklistSubmitBtn.textContent = actionLabel;
+          }
+          if (!silent) updateTrollCompanion('solved');
         } else {
           pill.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold';
           pill.textContent = '⚔️ Boss Active';
-          nextBossBtn.classList.add('hidden');
+          if (nextBossBtn) nextBossBtn.classList.add('hidden');
+          if (victoryBanner) victoryBanner.classList.add('hidden');
+
+          if (!silent) {
+            if (!allSlotText) updateTrollCompanion('idle');
+            else if (hasUnknownToken(allSlotText)) updateTrollCompanion('wrong');
+            else if (passed > 0) updateTrollCompanion('partial');
+            else updateTrollCompanion('wrong', 'Keep styling the component slots to satisfy the checklist!');
+          }
         }
       }
 
@@ -2659,26 +2863,26 @@
         saveState();
         renderFinalBattleBoss();
       });
-
-      document.getElementById('btn-fb-wireframe').addEventListener('click', () => {
-        state.bossWireframe = !state.bossWireframe;
-        const wfCard = document.getElementById('fb-wireframe-card');
-        const wfBtn = document.getElementById('btn-fb-wireframe');
-        if (state.bossWireframe) {
-          wfCard.classList.remove('hidden');
-          wfBtn.textContent = '📐 Wireframe Blueprint: ON';
-        } else {
-          wfCard.classList.add('hidden');
-          wfBtn.textContent = '📐 Wireframe Blueprint: OFF';
+      function submitAndAdvanceBoss() {
+        const boss = FINAL_BOSSES[state.currentBossIndex];
+        if (!state.completedBosses.includes(boss.id)) {
+          state.completedBosses.push(boss.id);
+          state.xp += 500;
+          saveState();
+          updateGlobalHUD();
         }
-      });
-
-      document.getElementById('btn-fb-next-boss').addEventListener('click', () => {
         if (state.currentBossIndex < FINAL_BOSSES.length - 1) {
           openFinalBattle(state.currentBossIndex + 1);
         } else {
           openCertModal();
         }
+      }
+
+      document.getElementById('btn-fb-next-boss').addEventListener('click', submitAndAdvanceBoss);
+      document.getElementById('btn-fb-checklist-submit').addEventListener('click', submitAndAdvanceBoss);
+
+      document.getElementById('btn-troll-quip').addEventListener('click', () => {
+        updateTrollCompanion(lastTrollMood);
       });
 
       // Certificate controls
