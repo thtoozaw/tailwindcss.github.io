@@ -18,13 +18,27 @@
       font-family: 'JetBrains Mono', monospace;
     }
     .pond-bg {
-      background-color: #0c192c;
+      background-color: #0b1628;
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.16) 0%, transparent 50%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: cover, cover, 28px 28px, 28px 28px;
+      background-position: center, center, 0 0, 0 0;
+    }
+    .battle-bg {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.14) 0%, transparent 60%),
         linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      background-size: cover, 24px 24px, 24px 24px;
+      background-position: center, 0 0, 0 0;
+    }
+    #user-stage > div,
+    #target-render-stage > div {
+      min-height: 320px;
     }
     .battle-bg {
       background-color: #090d16;
@@ -836,11 +850,25 @@
           else if (clean === 'items-center') s.alignItems = 'center';
           else if (clean === 'items-end') s.alignItems = 'flex-end';
           else if (clean === 'items-stretch') s.alignItems = 'stretch';
+          else if (clean === 'items-baseline') s.alignItems = 'baseline';
           else if (clean === 'self-start') s.alignSelf = 'flex-start';
           else if (clean === 'self-center') s.alignSelf = 'center';
           else if (clean === 'self-end') s.alignSelf = 'flex-end';
-          else if (clean === 'place-items-center') s.placeItems = 'center';
-          else if (clean === 'order-first') s.order = '-9999';
+          else if (clean === 'place-items-center') {
+            s.placeItems = 'center';
+            s.alignItems = 'center';
+            s.justifyItems = 'center';
+          } else if (clean === 'place-items-start') {
+            s.placeItems = 'start';
+            s.alignItems = 'start';
+            s.justifyItems = 'start';
+          } else if (clean === 'place-items-end') {
+            s.placeItems = 'end';
+            s.alignItems = 'end';
+            s.justifyItems = 'end';
+          } else if (clean === 'place-content-center') {
+            s.placeContent = 'center';
+          } else if (clean === 'order-first') s.order = '-9999';
           else if (clean === 'order-last') s.order = '9999';
 
           // Grid
@@ -868,7 +896,7 @@
           else if (clean === 'w-1/2') s.width = '50%';
           else if (clean === 'w-1/3') s.width = '33.333333%';
           else if (clean === 'w-2/3') s.width = '66.666667%';
-          else if (clean === 'h-full') s.height = '100%';
+          else if (clean === 'h-full') { s.height = '100%'; s.minHeight = '320px'; }
           else if (clean === 'h-screen') s.height = '100vh';
           else if (clean === 'min-h-screen') s.minHeight = '100vh';
           else if (clean === 'aspect-square') s.aspectRatio = '1 / 1';
@@ -1007,7 +1035,7 @@
             { label: 'Enable Flexbox container (flex)', test: c => c.includes('flex') },
             { label: 'Center items horizontally (justify-center)', test: c => c.includes('justify-center') }
           ],
-          renderGuides: () => makePad('50%', '14%'),
+          renderGuides: () => makePad('50%', '48px'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog()}</div>`
         },
         {
@@ -1020,7 +1048,7 @@
             { label: 'Enable Flexbox container (flex)', test: c => c.includes('flex') },
             { label: 'Align to the right end (justify-end)', test: c => c.includes('justify-end') }
           ],
-          renderGuides: () => makePad('88%', '14%'),
+          renderGuides: () => makePad('calc(100% - 48px)', '48px'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog()}</div>`
         },
         {
@@ -1048,7 +1076,7 @@
             { label: 'Align right (justify-end)', test: c => c.includes('justify-end') },
             { label: 'Align bottom (items-end)', test: c => c.includes('items-end') }
           ],
-          renderGuides: () => makePad('88%', '84%', '🎯'),
+          renderGuides: () => makePad('calc(100% - 48px)', 'calc(100% - 48px)', '🎯'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog('🤖', 'Bot')}</div>`
         },
         {
@@ -1062,7 +1090,7 @@
             { label: 'Distribute to outer edges (justify-between)', test: c => c.includes('justify-between') },
             { label: 'Center vertically (items-center)', test: c => c.includes('items-center') }
           ],
-          renderGuides: () => makePad('12%', '50%') + makePad('88%', '50%'),
+          renderGuides: () => makePad('48px', '50%') + makePad('calc(100% - 48px)', '50%'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog('🐸', 'Alpha')}${makeFrog('🦊', 'Bravo')}</div>`
         },
         {
@@ -1076,7 +1104,7 @@
             { label: 'Center horizontally & vertically (items-center justify-center)', test: c => c.includes('items-center') && c.includes('justify-center') },
             { label: 'Add spacing between items (gap-4)', test: c => c.includes('gap-4') }
           ],
-          renderGuides: () => makePad('50%', '22%') + makePad('50%', '50%') + makePad('50%', '78%'),
+          renderGuides: () => makePad('50%', 'calc(50% - 80px)') + makePad('50%', '50%') + makePad('50%', 'calc(50% + 80px)'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog('🐸', '1')}${makeFrog('🦊', '2')}${makeFrog('🦉', '3')}</div>`
         },
         {
@@ -1090,7 +1118,7 @@
             { label: 'Vertical centering (items-center)', test: c => c.includes('items-center') },
             { label: 'Add gap-4 spacing (gap-4)', test: c => c.includes('gap-4') }
           ],
-          renderGuides: () => makePad('88%', '50%', '🐸') + makePad('72%', '50%', '🦊'),
+          renderGuides: () => makePad('calc(100% - 48px)', '50%', '🐸') + makePad('calc(100% - 128px)', '50%', '🦊'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog('🐸', 'First')}${makeFrog('🦊', 'Second')}</div>`
         },
         {
@@ -1104,7 +1132,7 @@
             { label: 'Equal spacing everywhere (justify-evenly)', test: c => c.includes('justify-evenly') },
             { label: 'Align vertically (items-center)', test: c => c.includes('items-center') }
           ],
-          renderGuides: () => makePad('25%', '50%') + makePad('50%', '50%') + makePad('75%', '50%'),
+          renderGuides: () => makePad('28%', '50%') + makePad('50%', '50%') + makePad('72%', '50%'),
           renderStage: (cls) => `<div id="target-box" class="w-full h-full p-4 ${cls}">${makeFrog('🐸', '1')}${makeFrog('🐸', '2')}${makeFrog('🐸', '3')}</div>`
         },
         {
@@ -1117,7 +1145,7 @@
           conditions: [
             { label: 'Align single flex child to bottom (self-end)', test: c => c.includes('self-end') }
           ],
-          renderGuides: () => makePad('28%', '84%'),
+          renderGuides: () => makePad('128px', 'calc(100% - 48px)'),
           renderStage: (cls) => `<div class="w-full h-full p-4 flex gap-4">${makeFrog('🦊', 'Stay')}<div id="target-box" class="${cls}">${makeFrog('🐸', 'Self')}</div>${makeFrog('🦉', 'Stay')}</div>`
         },
         {
@@ -1130,7 +1158,7 @@
           conditions: [
             { label: 'Move item to start of flex order (order-first)', test: c => c.includes('order-first') }
           ],
-          renderGuides: () => makePad('12%', '50%', '👑'),
+          renderGuides: () => makePad('48px', '50%', '👑'),
           renderStage: (cls) => `<div class="w-full h-full p-4 flex items-center gap-4">${makeFrog('🦊', 'Scout')}${makeFrog('🦉', 'Guard')}<div id="target-box" class="${cls}">${makeFrog('👑', 'Cmdr')}</div></div>`
         },
 
