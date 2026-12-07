@@ -2361,114 +2361,116 @@
 
         // Wireframe preview
         document.getElementById('fb-wireframe-viewport').innerHTML = boss.renderWireframe();
+        syncWireframeBlueprintUI();
         evaluateFinalBattleBoss(true);
+      }
+
+      function syncWireframeBlueprintUI() {
+        const wfCard = document.getElementById('fb-wireframe-card');
+        const wfBtn = document.getElementById('btn-fb-wireframe');
+        if (!wfCard || !wfBtn) return;
+
+        if (state.bossWireframe) {
+          wfCard.classList.remove('hidden');
+          wfBtn.textContent = '📐 Wireframe Blueprint: ON';
+          wfBtn.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400 text-xs font-bold text-cyan-200 transition';
+        } else {
+          wfCard.classList.add('hidden');
+          wfBtn.textContent = '📐 Wireframe Blueprint: OFF';
+          wfBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition';
+        }
       }
 
       function evaluateFinalBattleBoss(silent = false) {
         const boss = FINAL_BOSSES[state.currentBossIndex];
+        if (!boss) return;
         const rawSlots = state.bossUserInputs[boss.id] || {};
         const cleanSlots = {};
+        let combinedTokens = '';
         boss.slots.forEach(sl => {
           cleanSlots[sl.id] = (rawSlots[sl.id] || '').trim();
+          if (cleanSlots[sl.id]) combinedTokens += ' ' + cleanSlots[sl.id];
         });
 
-        // Render preview and apply deterministic Tailwind to each slotted element
         const viewport = document.getElementById('fb-live-viewport');
-        viewport.innerHTML = boss.renderPreview(cleanSlots);
+        if (viewport) {
+          viewport.innerHTML = boss.renderPreview(cleanSlots);
+          viewport.querySelectorAll('[class]').forEach(el => {
+            applyDeterministicTailwind(el, el.getAttribute('class'));
+          });
+        }
 
-        // Apply deterministic styles to every element inside viewport that has class tokens
-        viewport.querySelectorAll('[class]').forEach(el => {
-          applyDeterministicTailwind(el, el.getAttribute('class'));
-        });
-
-        // Evaluate conditions
         let passed = 0;
         const checklistEl = document.getElementById('fb-checklist');
-        checklistEl.innerHTML = boss.conditions.map(cond => {
-          const ok = cond.test(cleanSlots);
-          if (ok) passed++;
-          return `<li class="flex items-center gap-2 ${ok ? 'text-emerald-300 font-semibold' : 'text-slate-400'}">
-            <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
-              ok ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'
-            }">${ok ? '✓' : '•'}</span>
-            <span>${cond.label}</span>
-          </li>`;
-        }).join('');
+        if (checklistEl) {
+          checklistEl.innerHTML = boss.conditions.map(cond => {
+            const ok = cond.test(cleanSlots);
+            if (ok) passed++;
+            return `<li class="flex items-center gap-2 ${ok ? 'text-emerald-300 font-semibold' : 'text-slate-400'}">
+              <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                ok ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'
+              }">${ok ? '✓' : '•'}</span>
+              <span>${cond.label}</span>
+            </li>`;
+          }).join('');
+        }
 
         const total = boss.conditions.length;
         const pct = Math.round((passed / total) * 100);
-        document.getElementById('fb-checklist-counter').textContent = `${passed}/${total} Verified`;
-        const scoreMeterEl = document.getElementById('fb-score-meter');
-        if (scoreMeterEl) scoreMeterEl.textContent = `${pct}% Complete`;
+        const counterEl = document.getElementById('fb-checklist-counter');
+        const meterEl = document.getElementById('fb-score-meter');
+        if (counterEl) counterEl.textContent = `${passed}/${total} Verified`;
+        if (meterEl) meterEl.textContent = `${pct}% Complete`;
 
         const pill = document.getElementById('fb-status-pill');
         const nextBossBtn = document.getElementById('btn-fb-next-boss');
         const victoryBanner = document.getElementById('fb-victory-banner');
-        const victorySubtext = document.getElementById('fb-victory-subtext');
+        const victorySub = document.getElementById('fb-victory-subtext');
         const checklistSubmitBtn = document.getElementById('btn-fb-checklist-submit');
-        const allSlotText = Object.values(cleanSlots).join(' ').trim();
+        const isLastBoss = state.currentBossIndex >= FINAL_BOSSES.length - 1;
 
         if (passed === total) {
-          const isAlreadyCounted = state.completedBosses.includes(boss.id);
-          if (!isAlreadyCounted) {
+          if (pill) {
+            pill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold';
+            pill.textContent = '🏆 Boss Defeated!';
+          }
+          if (nextBossBtn) {
+            nextBossBtn.classList.remove('hidden');
+            nextBossBtn.textContent = isLastBoss ? '👑 Claim Gold Certificate →' : 'Submit & Next Boss →';
+          }
+          if (victoryBanner) victoryBanner.classList.remove('hidden');
+          if (victorySub) {
+            victorySub.textContent = isLastBoss
+              ? 'All 4 Final Bosses conquered! Claim your Gold Certificate.'
+              : 'Click below to record this victory (+500 XP) and advance.';
+          }
+          if (checklistSubmitBtn) {
+            checklistSubmitBtn.textContent = isLastBoss ? '👑 Claim Gold Certificate →' : 'Submit & Next Boss →';
+          }
+
+          if (!state.completedBosses.includes(boss.id)) {
             state.completedBosses.push(boss.id);
             state.xp += 500;
             saveState();
             updateGlobalHUD();
-            // Refresh boss tabs so checkmark & count update immediately
-            const tabsEl = document.getElementById('fb-boss-tabs');
-            if (tabsEl) {
-              tabsEl.querySelectorAll('.fb-tab-btn').forEach((btn, idx) => {
-                const b = FINAL_BOSSES[idx];
-                const isCurrent = idx === state.currentBossIndex;
-                const isCleared = state.completedBosses.includes(b.id);
-                btn.className = `fb-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                  isCurrent
-                    ? 'bg-rose-600 text-white shadow'
-                    : isCleared
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-slate-900 text-slate-400 hover:text-white'
-                }`;
-                btn.textContent = `${isCleared ? '✓ ' : ''}${b.tabLabel}`;
-              });
-            }
             if (!silent) {
               playChime(783.99);
-              showToast(`Final Boss (${state.completedBosses.length}/${FINAL_BOSSES.length}) Submitted! +500 XP`, boss.title, '⚔️');
+              showToast('Final Boss Defeated! +500 XP', boss.title, '⚔️');
             }
           }
-
-          const hasMoreBosses = state.currentBossIndex < FINAL_BOSSES.length - 1;
-          const actionLabel = hasMoreBosses ? 'Submit & Next Boss →' : '👑 Submit & Claim Gold Certificate';
-
-          pill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold';
-          pill.textContent = `🏆 Boss Cleared (${state.completedBosses.length}/${FINAL_BOSSES.length})`;
-
-          if (nextBossBtn) {
-            nextBossBtn.classList.remove('hidden');
-            nextBossBtn.textContent = actionLabel;
-          }
-          if (victoryBanner) {
-            victoryBanner.classList.remove('hidden');
-          }
-          if (victorySubtext) {
-            victorySubtext.textContent = `Recorded (${state.completedBosses.length}/${FINAL_BOSSES.length} Extra Bosses Completed) • +500 XP awarded.`;
-          }
-          if (checklistSubmitBtn) {
-            checklistSubmitBtn.textContent = actionLabel;
-          }
-          if (!silent) updateTrollCompanion('solved');
+          if (!silent) updateTrollCompanion('solved', 'BOSS DEFEATED! Production-ready Tailwind architecture 😎');
         } else {
-          pill.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold';
-          pill.textContent = '⚔️ Boss Active';
+          if (pill) {
+            pill.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold';
+            pill.textContent = '⚔️ Boss Active';
+          }
           if (nextBossBtn) nextBossBtn.classList.add('hidden');
           if (victoryBanner) victoryBanner.classList.add('hidden');
-
           if (!silent) {
-            if (!allSlotText) updateTrollCompanion('idle');
-            else if (hasUnknownToken(allSlotText)) updateTrollCompanion('wrong');
+            if (!combinedTokens.trim()) updateTrollCompanion('idle', 'Boss Arena! Style each component slot using hints only.');
+            else if (hasUnknownToken(combinedTokens)) updateTrollCompanion('wrong');
             else if (passed > 0) updateTrollCompanion('partial');
-            else updateTrollCompanion('wrong', 'Keep styling the component slots to satisfy the checklist!');
+            else updateTrollCompanion('wrong', 'Keep tuning your utility classes—check the Component Checklist!');
           }
         }
       }
@@ -2895,6 +2897,13 @@
         saveState();
         renderFinalBattleBoss();
       });
+
+      document.getElementById('btn-fb-wireframe').addEventListener('click', () => {
+        state.bossWireframe = !state.bossWireframe;
+        saveState();
+        syncWireframeBlueprintUI();
+      });
+
       function submitAndAdvanceBoss() {
         const boss = FINAL_BOSSES[state.currentBossIndex];
         if (!state.completedBosses.includes(boss.id)) {
